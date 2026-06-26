@@ -3,6 +3,11 @@ import type {
   ImportWorkerRequest,
   ImportWorkerResponse,
 } from "./import-protocol.js";
+import type {
+  ProcessingRequest,
+  ProcessingResponse,
+} from "./processing-protocol.js";
+import { DEFAULT_POOL_CONFIG } from "./processing-protocol.js";
 
 type WorkerRequest =
   | { kind: "run"; jobId: string; type: WorkerType; payload: unknown }
@@ -29,6 +34,19 @@ export class WorkerManager {
   private importUrls = new Map<string, string>();
   private jobListSnapshot: WorkerJob[] = EMPTY_JOBS;
   private listeners = new Set<() => void>();
+  private lastPayload = new Map<string, { type: WorkerType; request: ProcessingRequest }>();
+  private maxConcurrent = DEFAULT_POOL_CONFIG.maxConcurrent;
+  private priorityTable: Record<string, number> = {
+    ...DEFAULT_POOL_CONFIG.priorities,
+  };
+  private runningCount = 0;
+  private pendingQueue: Array<{
+    type: WorkerType;
+    request: ProcessingRequest;
+    priority: number;
+    resolve: (v: unknown) => void;
+    reject: (e: Error) => void;
+  }> = [];
 
   constructor(private bus?: EventBus<SurveyEventMap>) {}
 
@@ -53,6 +71,192 @@ export class WorkerManager {
 
   register(type: WorkerType, url: string): void {
     this.urls.set(type, url);
+  }
+
+  setMaxConcurrent(n: number): void {
+    this.maxConcurrent = Math.max(1, n);
+    void this.drainQueue();
+  }
+
+  setPriorityTable(priorities: Record<string, number>): void {
+    this.priorityTable = { ...priorities };
+  }
+
+  private defaultPriority(type: WorkerType): number {
+    return this.priorityTable[type] ?? 5;
+  }
+
+  async enqueue(
+    type: WorkerType,
+    request: ProcessingRequest,
+    priority?: number,
+  ): Promise<unknown> {
+    const prio = priority ?? this.defaultPriority(type);
+    return new Promise((resolve, reject) => {
+      this.pendingQueue.push({ type, request, priority: prio, resolve, reject });
+      this.pendingQueue.sort((a, b) => a.priority - b.priority);
+      void this.drainQueue();
+    });
+  }
+
+  private async drainQueue(): Promise<void> {
+    while (this.runningCount < this.maxConcurrent && this.pendingQueue.length > 0) {
+      const item = this.pendingQueue.shift()!;
+      this.runningCount++;
+      try {
+        const result = await this.runProcessingJob(item.type, item.request);
+        item.resolve(result);
+      } catch (e) {
+        item.reject(e instanceof Error ? e : new Error(String(e)));
+      } finally {
+        this.runningCount--;
+        void this.drainQueue();
+      }
+    }
+  }
+
+  async postProcessing(
+    type: WorkerType,
+    request: ProcessingRequest,
+    priority?: number,
+  ): Promise<unknown> {
+    return this.enqueue(type, request, priority);
+  }
+
+  private async runProcessingJob(
+    type: WorkerType,
+    request: ProcessingRequest,
+  ): Promise<unknown> {
+    const jobId =
+      "jobId" in request && typeof request.jobId === "string"
+        ? request.jobId
+        : crypto.randomUUID();
+
+    if (request.kind !== "cancel") {
+      this.lastPayload.set(jobId, { type, request });
+      const job: WorkerJob = {
+        id: jobId,
+        type,
+        status: "running",
+        progress: 0,
+        createdAt: Date.now(),
+      };
+      this.jobs.set(jobId, job);
+      this.refreshJobSnapshot();
+      this.bus?.publish("worker.started", { jobId, workerType: type });
+    }
+
+    const worker = this.getOrCreateWorker(type);
+
+    return new Promise((resolve, reject) => {
+      const onMessage = (event: MessageEvent<ProcessingResponse>) => {
+        const msg = event.data;
+        if (msg.jobId !== jobId) return;
+
+        if (msg.kind === "progress") {
+          const existing = this.jobs.get(jobId);
+          if (existing) {
+            this.jobs.set(jobId, {
+              ...existing,
+              progress: msg.percent,
+              stage: msg.stage,
+              status: "running",
+            });
+            this.refreshJobSnapshot();
+            this.bus?.publish("worker.progress", {
+              jobId,
+              percent: msg.percent,
+              stage: msg.stage,
+            });
+          }
+        } else if (msg.kind === "complete") {
+          cleanup();
+          const existing = this.jobs.get(jobId);
+          if (existing) {
+            this.jobs.set(jobId, {
+              ...existing,
+              status: "completed",
+              progress: 100,
+              completedAt: Date.now(),
+              result: msg.result,
+            });
+            this.refreshJobSnapshot();
+          }
+          this.bus?.publish("worker.finished", { jobId, result: msg.result });
+          resolve(msg.result);
+        } else if (msg.kind === "error") {
+          cleanup();
+          const existing = this.jobs.get(jobId);
+          if (existing) {
+            this.jobs.set(jobId, {
+              ...existing,
+              status: "failed",
+              completedAt: Date.now(),
+              error: msg.message,
+            });
+            this.refreshJobSnapshot();
+          }
+          this.bus?.publish("worker.finished", {
+            jobId,
+            error: msg.message,
+          });
+          reject(new Error(msg.message));
+        }
+      };
+
+      const onError = (event: ErrorEvent) => {
+        cleanup();
+        const message = event.message || "Processing worker failed";
+        reject(new Error(message));
+      };
+
+      const cleanup = () => {
+        worker.removeEventListener("message", onMessage);
+        worker.removeEventListener("error", onError);
+      };
+
+      worker.addEventListener("message", onMessage);
+      worker.addEventListener("error", onError);
+      worker.postMessage(request);
+    });
+  }
+
+  async retry(jobId: string): Promise<unknown> {
+    const payload = this.lastPayload.get(jobId);
+    if (!payload) throw new Error(`No payload to retry for job ${jobId}`);
+    const nextId = crypto.randomUUID();
+    const nextRequest = { ...payload.request, jobId: nextId } as ProcessingRequest;
+    return this.postProcessing(payload.type, nextRequest);
+  }
+
+  async resume(jobId: string): Promise<unknown> {
+    const payload = this.lastPayload.get(jobId);
+    if (!payload) throw new Error(`No payload to resume for job ${jobId}`);
+    const nextId = crypto.randomUUID();
+    const prev = this.jobs.get(jobId);
+    const resumeFrom =
+      prev?.progress && prev.progress > 0 && prev.progress < 100
+        ? Math.floor((prev.progress / 100) * estimateRowCount(payload.request))
+        : undefined;
+    const nextRequest = {
+      ...payload.request,
+      jobId: nextId,
+      ...(resumeFrom !== undefined ? { resumeFrom } : {}),
+    } as ProcessingRequest;
+    return this.postProcessing(payload.type, nextRequest);
+  }
+
+  private estimateRowCount(request: ProcessingRequest): number {
+    if ("points" in request && Array.isArray(request.points)) {
+      return request.points.length;
+    }
+    if ("rows" in request && Array.isArray(request.rows)) {
+      return request.rows.length;
+    }
+    if ("features" in request && Array.isArray(request.features)) {
+      return request.features.length;
+    }
+    return 0;
   }
 
   registerImportWorker(formatId: string, url: string): void {

@@ -11,6 +11,8 @@
   },
   "dependencies": {
     "@survey/core": "*",
+    "@survey/coords": "*",
+    "@survey/duckdb": "*",
     "@survey/workers": "*"
   },
   "devDependencies": {

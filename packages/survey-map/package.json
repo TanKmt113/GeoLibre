@@ -12,6 +12,7 @@
     "@deck.gl/core": "^9.3.3",
     "@deck.gl/mapbox": "^9.3.3",
     "@survey/core": "*",
+    "@survey/spatial": "*",
     "maplibre-gl": "^5.24.0"
   },
   "devDependencies": {

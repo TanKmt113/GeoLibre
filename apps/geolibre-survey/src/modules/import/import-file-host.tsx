@@ -2,7 +2,7 @@ import { useImport } from "@/modules/import/use-import";
 import { registerImportFileInput } from "@/modules/import/import-file-picker";
 
 const IMPORT_ACCEPT =
-  ".geojson,.json,.csv,.xlsx,.kml,.gpx,.topojson,application/geo+json,application/json,text/csv";
+  ".geojson,.json,.csv,.xlsx,.kml,.gpx,.topojson,.shp,.zip,application/geo+json,application/json,text/csv,application/zip";
 
 /** Hidden file input mounted at layout level so toolbar Import always works. */
 export function ImportFileHost() {

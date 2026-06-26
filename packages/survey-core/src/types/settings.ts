@@ -25,6 +25,8 @@ export interface ProjectSettings {
   defaultBasemapId: string;
   autoSave: boolean;
   autoSaveIntervalMs: number;
+  developerMode: boolean;
+  workerPoolSize: number;
 }
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
@@ -51,4 +53,6 @@ export const DEFAULT_PROJECT_SETTINGS: ProjectSettings = {
   defaultBasemapId: "openfreemap",
   autoSave: true,
   autoSaveIntervalMs: 30_000,
+  developerMode: false,
+  workerPoolSize: 2,
 };

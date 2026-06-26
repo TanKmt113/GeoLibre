@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 
 export function ImportPreviewDialog() {
   const { t } = useTranslation();
-  const { activePreview, confirm, cancel, updateOptions } = useImport();
+  const { activePreview, confirm, cancel, updateOptions, isPreviewRefreshing } = useImport();
 
   if (!activePreview) return null;
 
@@ -58,13 +58,25 @@ export function ImportPreviewDialog() {
           {err.message}
         </p>
       ))}
-      {validation.warnings.map((warn, i) => (
-        <p key={`w-${i}`} className="mt-2 text-sm text-amber-600">
-          {warn.message}
-        </p>
-      ))}
+        {validation.warnings.map((warn, i) => (
+          <p key={`w-${i}`} className="mt-2 text-sm text-amber-600">
+            {warn.message}
+          </p>
+        ))}
+        {activePreview.crsDetection ? (
+          <p className="mt-2 text-sm text-[var(--survey-muted)]" data-testid="import-crs-detection">
+            CRS: {activePreview.crsDetection.label} (
+            {Math.round(activePreview.crsDetection.confidence * 100)}%
+            {activePreview.crsDetection.requiresWizard ? ", confirm after import" : ""})
+          </p>
+        ) : null}
       {formatId === "csv" && (
         <div className="mt-4 border-t border-[var(--survey-border)] pt-4">
+          {isPreviewRefreshing ? (
+            <p className="mb-2 text-sm text-[var(--survey-muted)]" data-testid="import-preview-refreshing">
+              {t("import.previewRefreshing", "Updating preview…")}
+            </p>
+          ) : null}
           <CsvOptionsPanel preview={activePreview} onChange={updateOptions} />
         </div>
       )}

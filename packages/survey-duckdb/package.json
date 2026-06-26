@@ -1,0 +1,19 @@
+{
+  "name": "@survey/duckdb",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@duckdb/duckdb-wasm": "1.33.1-dev45.0",
+    "@survey/core": "*",
+    "@survey/workers": "*"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3"
+  }
+}

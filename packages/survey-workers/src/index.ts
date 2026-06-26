@@ -4,3 +4,10 @@ export type {
   ImportWorkerResponse,
   ImportPreviewPayload,
 } from "./import-protocol.js";
+export type {
+  ProcessingRequest,
+  ProcessingResponse,
+  DuckDBRequest,
+  WorkerPoolConfig,
+} from "./processing-protocol.js";
+export { DEFAULT_POOL_CONFIG } from "./processing-protocol.js";

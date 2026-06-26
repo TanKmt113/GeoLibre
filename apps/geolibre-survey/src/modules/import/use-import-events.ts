@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useSurveyServices } from "@/core/providers";
-import { useNotificationStore } from "@survey/core";
+import { MAP_FEATURE_SYNC_CAP, useNotificationStore } from "@survey/core";
 import { useTranslation } from "react-i18next";
 
 /** Single layout-level subscription for import toasts (avoids duplicate listeners). */
@@ -17,8 +17,19 @@ export function useImportEvents(): void {
       bus.subscribe("import.previewReady", () => {
         addToast(t("import.previewReady", "Preview ready — confirm import"), "info");
       }),
-      bus.subscribe("import.completed", () => {
+      bus.subscribe("import.completed", (e) => {
         addToast(t("import.completed", "Import completed"), "success");
+        if (e.mapDisplayCapped && e.totalFeatures) {
+          addToast(
+            t("import.mapCapped", {
+              defaultValue:
+                "Showing {{shown}} of {{total}} points on the map. Full data is in the attribute table.",
+              shown: MAP_FEATURE_SYNC_CAP.toLocaleString(),
+              total: e.totalFeatures.toLocaleString(),
+            }),
+            "info",
+          );
+        }
       }),
       bus.subscribe("import.failed", (e) => {
         addToast(e.message, "error");

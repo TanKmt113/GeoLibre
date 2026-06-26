@@ -15,6 +15,8 @@ export interface VectorLayerData {
   layerId: string;
   chunks: GeoFeature[][];
   revision: number;
+  /** Cached id → chunk location; rebuilt when revision changes. */
+  index?: Map<string, { chunk: number; offset: number }>;
 }
 
 export interface LayerSourceInfo {

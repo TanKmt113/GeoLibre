@@ -2,9 +2,18 @@ import {
   bindLiveProjectStore,
   CommandBus,
   createEventBus,
+  engineRegistry,
   useAppStore,
+  useDuckdbStore,
+  useProcessingStore,
   useProjectStore,
 } from "@survey/core";
+import { createCoordsStack } from "@survey/coords";
+import { createGeometryStack } from "@survey/geometry";
+import { createValidationStack } from "@survey/validate";
+import { createDuckdbStack, ensureLayerDuckdbTable } from "@survey/duckdb";
+import { createExportStack } from "@survey/export";
+import type { ExportFormat } from "@survey/export";
 import {
   createBuiltinImporters,
   ImportManager,
@@ -16,6 +25,8 @@ import { WorkerManager } from "@survey/workers";
 import { helloSurveyPlugin } from "@/plugins/hello-survey";
 import { helloImportPlugin } from "@/plugins/hello-import";
 import { IMPORT_WORKER_URLS } from "@/workers/import-bundles";
+import { PROCESSING_WORKER_URLS } from "@/workers/processing-bundles";
+import { configureWorkerPool } from "@/workers/pool/worker-pool";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   createContext,
@@ -34,6 +45,11 @@ export interface SurveyServices {
   plugins: PluginRegistry;
   importManager: ImportManager;
   importerRegistry: ImporterRegistry;
+  duckdb: ReturnType<typeof createDuckdbStack>;
+  coords: ReturnType<typeof createCoordsStack>;
+  geometry: ReturnType<typeof createGeometryStack>["engine"];
+  validation: ReturnType<typeof createValidationStack>["engine"];
+  export: ReturnType<typeof createExportStack>["engine"];
 }
 
 const ServicesContext = createContext<SurveyServices | null>(null);
@@ -58,15 +74,66 @@ export function Providers({ children }: { children: ReactNode }) {
     });
 
     const workers = new WorkerManager(bus);
-    for (const type of [
-      "coordinate",
-      "duckdb",
-      "cad",
-      "lidar",
-      "raster",
-    ] as const) {
+    configureWorkerPool(workers);
+
+    workers.register("duckdb", PROCESSING_WORKER_URLS.duckdb);
+    workers.register("transform", PROCESSING_WORKER_URLS.transform);
+    workers.register("geometry", PROCESSING_WORKER_URLS.geometry);
+    workers.register("export", PROCESSING_WORKER_URLS.export);
+    workers.register("validate", PROCESSING_WORKER_URLS.validate);
+
+    for (const type of ["coordinate", "cad", "lidar", "raster"] as const) {
       workers.register(type, STUB_WORKER);
     }
+
+    const duckdb = createDuckdbStack(workers, bus);
+    engineRegistry.setDuckdb(duckdb.db);
+
+    const coords = createCoordsStack(workers, bus);
+    engineRegistry.setCoords(coords.engine);
+
+    const geometryStack = createGeometryStack(workers, bus);
+    engineRegistry.setGeometry(geometryStack.engine);
+
+    const validationStack = createValidationStack(workers, bus);
+
+    const exportStack = createExportStack(
+      {
+        workers,
+        bus,
+        queryRows: async (sql) => {
+          const result = await duckdb.query.query<Record<string, unknown>>(sql);
+          return result.rows;
+        },
+        resolveTableId: (layerId) =>
+          useDuckdbStore.getState().getTableByLayer(layerId)?.tableId,
+        ensureTable: async (layerId) => {
+          const layer = useProjectStore.getState().layers.find((l) => l.id === layerId);
+          const sourceFormat =
+            (layer?.metadata?.source as { formatId?: string } | undefined)?.formatId ??
+            "geojson";
+          return ensureLayerDuckdbTable(duckdb.db, layerId, sourceFormat);
+        },
+      },
+      bus,
+    );
+    engineRegistry.setExport({
+      exportLayer: async (_jobId, layerId, format, scope, sql) => {
+        const jobId = await exportStack.engine.startExport({
+          layerId,
+          format: format as ExportFormat,
+          scope,
+          fileName: `export-${layerId}`,
+          includeGeometry: true,
+          querySql: sql,
+        });
+        const job = useProcessingStore.getState().exports.get(jobId);
+        return {
+          fileName: job?.fileName ?? `export-${layerId}`,
+          blob: new Blob(),
+        };
+      },
+    });
 
     enableMainThreadParseGuard();
     workers.registerImportWorker("geojson", IMPORT_WORKER_URLS.geojson);
@@ -75,6 +142,7 @@ export function Providers({ children }: { children: ReactNode }) {
     workers.registerImportWorker("kml", IMPORT_WORKER_URLS.kml);
     workers.registerImportWorker("gpx", IMPORT_WORKER_URLS.gpx);
     workers.registerImportWorker("topojson", IMPORT_WORKER_URLS.topojson);
+    workers.registerImportWorker("shapefile", IMPORT_WORKER_URLS.shapefile);
 
     const importWorkerUrls = { ...IMPORT_WORKER_URLS };
 
@@ -88,6 +156,8 @@ export function Providers({ children }: { children: ReactNode }) {
       workers,
       bus,
       commands,
+      databaseManager: duckdb.db,
+      crsDetector: coords.detector,
     });
 
     const plugins = new PluginRegistry(bus, commands);
@@ -99,6 +169,11 @@ export function Providers({ children }: { children: ReactNode }) {
       plugins,
       importManager,
       importerRegistry,
+      duckdb,
+      coords,
+      geometry: geometryStack.engine,
+      validation: validationStack.engine,
+      export: exportStack.engine,
     };
   }, []);
 

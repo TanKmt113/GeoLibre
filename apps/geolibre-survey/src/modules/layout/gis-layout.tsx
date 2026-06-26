@@ -1,3 +1,4 @@
+import { CrsWizardHost } from "@/modules/coords/crs-wizard";
 import { ImportFileHost } from "@/modules/import/import-file-host";
 import { ImportPreviewDialog } from "@/modules/import/import-preview-dialog";
 import { ImportStatusOverlay } from "@/modules/import/import-status-overlay";
@@ -9,6 +10,7 @@ import { AttributeTable } from "@/modules/attribute/attribute-table";
 import { LayerPanel } from "@/modules/layer/layer-panel";
 import { MapCanvas } from "@/modules/map/map-canvas";
 import { ToastProvider } from "@/modules/notifications/toast-provider";
+import { DevToolsPanel } from "@/modules/devtools/devtools-panel";
 import { TaskQueuePanel } from "@/modules/notifications/task-queue-panel";
 import { Dock, DockPanel } from "@survey/ui";
 import {
@@ -23,12 +25,14 @@ export function GisLayout() {
   const dockLayout = useProjectStore((s) => s.dockLayout);
   const projectId = useProjectStore((s) => s.id);
   const attributeOpen = useAttributeStore((s) => s.layerId !== null);
+  const developerMode = useProjectStore((s) => s.settings.developerMode);
   useViewportGuard();
   useImportEvents();
 
   return (
     <Dock className="h-full">
       <ImportFileHost />
+      <CrsWizardHost />
       <ImportStatusOverlay />
       <ImportPreviewDialog />
       <ToastProvider />
@@ -74,6 +78,7 @@ export function GisLayout() {
                   <div className="flex h-full flex-col">
                     <PropertyPanel />
                     <TaskQueuePanel />
+                    {developerMode ? <DevToolsPanel /> : null}
                   </div>
                 </DockPanel>
               </ResizePanel>

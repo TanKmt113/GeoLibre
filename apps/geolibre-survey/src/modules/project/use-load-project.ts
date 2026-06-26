@@ -1,5 +1,4 @@
-import { ProjectRepository } from "@survey/core";
-import { useProjectStore } from "@survey/core";
+import { ProjectRepository, useDuckdbStore, useFeatureStore, useProjectStore } from "@survey/core";
 import { useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -19,6 +18,8 @@ export function useLoadProject(): void {
       navigate("/");
       return;
     }
+    useFeatureStore.getState().clearAll();
+    useDuckdbStore.getState().reset();
     useProjectStore.getState().resetProject({
       id: record.id,
       name: record.name,

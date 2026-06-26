@@ -1,4 +1,6 @@
 import type { ImportPreview, ImportUserOptions } from "@survey/core";
+import { guessColumnMapping } from "@survey/import";
+import { useTranslation } from "react-i18next";
 
 interface CsvOptionsPanelProps {
   preview: ImportPreview;
@@ -6,8 +8,10 @@ interface CsvOptionsPanelProps {
 }
 
 export function CsvOptionsPanel({ preview, onChange }: CsvOptionsPanelProps) {
+  const { t } = useTranslation();
   const opts = preview.userOptions;
   const headers = preview.tabularPreview?.headers ?? [];
+  const mapping = opts.columnMapping ?? guessColumnMapping(headers);
 
   return (
     <div className="space-y-2 border-t border-[var(--survey-border)] pt-2 text-sm">
@@ -45,18 +49,18 @@ export function CsvOptionsPanel({ preview, onChange }: CsvOptionsPanelProps) {
           <option value="ansi">ANSI (Windows-1252)</option>
         </select>
       </label>
-      <label className="block">
-        X column
+        <label className="block">
+        {t("import.xColumn", "X column (longitude)")}
         <select
           className="mt-1 w-full rounded border px-2 py-1"
-          value={opts.columnMapping?.x ?? ""}
+          value={mapping.x}
           onChange={(e) =>
             onChange({
               ...opts,
               columnMapping: {
                 x: e.target.value,
-                y: opts.columnMapping?.y ?? headers[1] ?? "",
-                z: opts.columnMapping?.z,
+                y: mapping.y,
+                z: mapping.z,
               },
             })
           }
@@ -68,18 +72,18 @@ export function CsvOptionsPanel({ preview, onChange }: CsvOptionsPanelProps) {
           ))}
         </select>
       </label>
-      <label className="block">
-        Y column
+        <label className="block">
+        {t("import.yColumn", "Y column (latitude)")}
         <select
           className="mt-1 w-full rounded border px-2 py-1"
-          value={opts.columnMapping?.y ?? ""}
+          value={mapping.y}
           onChange={(e) =>
             onChange({
               ...opts,
               columnMapping: {
-                x: opts.columnMapping?.x ?? headers[0] ?? "",
+                x: mapping.x,
                 y: e.target.value,
-                z: opts.columnMapping?.z,
+                z: mapping.z,
               },
             })
           }

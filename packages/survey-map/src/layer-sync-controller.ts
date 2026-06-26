@@ -1,6 +1,8 @@
-import type { LayerNode, StyleDefinition, BBox } from "@survey/core";
+import type { LayerNode, StyleDefinition, BBox, GeoFeature } from "@survey/core";
 import type { VectorLayerData } from "@survey/core";
+import { MAP_FEATURE_SYNC_CAP, MAP_HIGHLIGHT_SPARSE_THRESHOLD } from "@survey/core";
 import type maplibregl from "maplibre-gl";
+import { spatialIndex } from "@survey/spatial";
 import { toMapLibreLayers } from "./style/maplibre-style.js";
 
 export interface LayerSyncDeps {
@@ -36,8 +38,20 @@ export class LayerSyncController {
         this.removeLayer(layer.id);
         continue;
       }
+
+      const meta = layer.metadata as Record<string, unknown>;
+      const pendingWizard = meta.crsPendingWizard === true;
+      const hasAssignment = Boolean(meta.crsAssignment);
+      if (pendingWizard && !hasAssignment) {
+        if (this.synced.has(layer.id)) this.removeLayer(layer.id);
+        continue;
+      }
+
       const data = this.deps.getLayerData(layer.id);
-      if (!data) continue;
+      if (!data) {
+        if (this.synced.has(layer.id)) this.removeLayer(layer.id);
+        continue;
+      }
 
       const sourceId = `survey-source-${layer.id}`;
       const fc = this.toFeatureCollection(data);
@@ -70,6 +84,8 @@ export class LayerSyncController {
 
       const opacity = layer.opacity;
       this.setLayerOpacity(layer.id, opacity);
+
+      void this.rebuildSpatialIndex(layer.id, data);
     }
 
     for (const id of [...this.synced]) {
@@ -99,18 +115,33 @@ export class LayerSyncController {
     const sourceId = `survey-source-${layerId}`;
     const data = this.deps.getLayerData(layerId);
     if (!data) return;
+
+    const total = this.countFeatures(data);
     const selected = new Set(selectedIds);
+    const applyState = (featureId: string, state: Record<string, boolean>) => {
+      try {
+        this.map.setFeatureState({ source: sourceId, id: featureId }, state);
+      } catch {
+        /* ignore */
+      }
+    };
+
+    if (total > MAP_HIGHLIGHT_SPARSE_THRESHOLD) {
+      for (const id of selected) {
+        applyState(id, { selected: true, hover: id === hoverId });
+      }
+      if (hoverId && !selected.has(hoverId)) {
+        applyState(hoverId, { selected: false, hover: true });
+      }
+      return;
+    }
+
     for (const chunk of data.chunks) {
       for (const f of chunk) {
-        const state = {
+        applyState(f.id, {
           selected: selected.has(f.id),
           hover: f.id === hoverId,
-        };
-        try {
-          this.map.setFeatureState({ source: sourceId, id: f.id }, state);
-        } catch {
-          /* ignore */
-        }
+        });
       }
     }
   }
@@ -169,20 +200,52 @@ export class LayerSyncController {
     if (this.map.getSource(sourceId)) this.map.removeSource(sourceId);
     this.synced.delete(layerId);
     this.styleHashes.delete(layerId);
+    spatialIndex.destroy(layerId);
+  }
+
+  private flattenFeatures(data: VectorLayerData): GeoFeature[] {
+    const out: GeoFeature[] = [];
+    for (const chunk of data.chunks) {
+      for (const f of chunk) out.push(f);
+    }
+    return out;
+  }
+
+  private async rebuildSpatialIndex(
+    layerId: string,
+    data: VectorLayerData,
+  ): Promise<void> {
+    await spatialIndex.rebuildIfStale(
+      layerId,
+      data.revision,
+      this.flattenFeatures(data),
+    );
   }
 
   private toFeatureCollection(data: VectorLayerData): GeoJSON.FeatureCollection {
     const features: GeoJSON.Feature[] = [];
-    for (const chunk of data.chunks) {
+    const cap = MAP_FEATURE_SYNC_CAP;
+    let added = 0;
+
+    outer: for (const chunk of data.chunks) {
       for (const f of chunk) {
+        if (added >= cap) break outer;
         features.push({
           type: "Feature",
           id: f.id,
           geometry: f.geometry,
           properties: f.properties,
         });
+        added++;
       }
     }
+
     return { type: "FeatureCollection", features };
+  }
+
+  private countFeatures(data: VectorLayerData): number {
+    let n = 0;
+    for (const chunk of data.chunks) n += chunk.length;
+    return n;
   }
 }

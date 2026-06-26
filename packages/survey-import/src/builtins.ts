@@ -60,9 +60,11 @@ export function createBuiltinImporters(
     {
       id: "shapefile",
       label: "Shapefile",
-      extensions: [".shp"],
-      supported: false,
-      priority: 0,
+      extensions: [".shp", ".zip"],
+      mimeTypes: ["application/zip", "application/x-shapefile"],
+      workerUrl: w("shapefile"),
+      supported: !!w("shapefile"),
+      priority: 6,
     },
     {
       id: "filegdb",

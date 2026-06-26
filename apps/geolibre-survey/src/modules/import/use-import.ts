@@ -1,7 +1,9 @@
-import { useCallback } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useSurveyServices } from "@/core/providers";
 import { useImportStore } from "@survey/core";
 import type { ImportPreview, ImportUserOptions } from "@survey/core";
+
+const PREVIEW_DEBOUNCE_MS = 450;
 
 export function useImport() {
   const { importManager } = useSurveyServices();
@@ -9,6 +11,14 @@ export function useImport() {
   const setActivePreview = useImportStore((s) => s.setActivePreview);
   const setImporting = useImportStore((s) => s.setImporting);
   const activePreview = useImportStore((s) => s.activePreview);
+  const isPreviewRefreshing = useImportStore((s) => s.isPreviewRefreshing);
+  const previewDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (previewDebounceRef.current) clearTimeout(previewDebounceRef.current);
+    };
+  }, []);
 
   const onFiles = useCallback(
     async (files: FileList | File[]) => {
@@ -26,6 +36,10 @@ export function useImport() {
 
   const confirm = useCallback(async () => {
     if (!activePreview) return;
+    if (previewDebounceRef.current) {
+      clearTimeout(previewDebounceRef.current);
+      previewDebounceRef.current = null;
+    }
     setImporting(true, activePreview.fileName);
     try {
       await importManager.confirmImport(activePreview);
@@ -36,6 +50,10 @@ export function useImport() {
 
   const cancel = useCallback(() => {
     if (!activePreview) return;
+    if (previewDebounceRef.current) {
+      clearTimeout(previewDebounceRef.current);
+      previewDebounceRef.current = null;
+    }
     importManager.cancelJob(activePreview.jobId, activePreview.formatId);
     setActivePreview(null);
   }, [importManager, activePreview, setActivePreview]);
@@ -45,7 +63,11 @@ export function useImport() {
       if (!activePreview) return;
       const next = { ...activePreview, userOptions: options };
       setActivePreview(next);
-      void importManager.refreshPreview(next);
+      if (previewDebounceRef.current) clearTimeout(previewDebounceRef.current);
+      previewDebounceRef.current = setTimeout(() => {
+        previewDebounceRef.current = null;
+        void importManager.refreshPreview(next);
+      }, PREVIEW_DEBOUNCE_MS);
     },
     [activePreview, importManager, setActivePreview],
   );
@@ -57,5 +79,6 @@ export function useImport() {
     updateOptions,
     setDropTargetActive,
     activePreview,
+    isPreviewRefreshing,
   };
 }

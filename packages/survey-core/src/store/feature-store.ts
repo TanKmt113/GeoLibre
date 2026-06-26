@@ -23,11 +23,13 @@ export interface FeatureStoreState {
     value: unknown,
   ) => void;
   removeLayerData: (layerId: string) => void;
+  clearAll: () => void;
   getFeaturePage: (
     layerId: string,
     offset: number,
     limit: number,
   ) => GeoFeature[];
+  getFeatureCount: (layerId: string) => number;
 }
 
 function chunkFeatures(features: GeoFeature[]): GeoFeature[][] {
@@ -36,6 +38,12 @@ function chunkFeatures(features: GeoFeature[]): GeoFeature[][] {
     chunks.push(features.slice(i, i + CHUNK_SIZE));
   }
   return chunks.length ? chunks : [[]];
+}
+
+function countChunkedFeatures(chunks: GeoFeature[][]): number {
+  let n = 0;
+  for (const chunk of chunks) n += chunk.length;
+  return n;
 }
 
 export const useFeatureStore = create<FeatureStoreState>()((set, get) => ({
@@ -50,6 +58,7 @@ export const useFeatureStore = create<FeatureStoreState>()((set, get) => ({
         layerId,
         chunks,
         revision: (layers.get(layerId)?.revision ?? 0) + 1,
+        index: buildIndex(chunks),
       });
       return { layers };
     });
@@ -60,7 +69,8 @@ export const useFeatureStore = create<FeatureStoreState>()((set, get) => ({
   getFeature: (layerId, featureId) => {
     const data = get().layers.get(layerId);
     if (!data) return undefined;
-    const loc = buildIndex(data.chunks).get(featureId);
+    const index = data.index ?? buildIndex(data.chunks);
+    const loc = index.get(featureId);
     if (!loc) return undefined;
     return data.chunks[loc.chunk]?.[loc.offset];
   },
@@ -78,7 +88,12 @@ export const useFeatureStore = create<FeatureStoreState>()((set, get) => ({
           break;
         }
       }
-      layers.set(layerId, { ...data, chunks, revision: data.revision + 1 });
+      layers.set(layerId, {
+        ...data,
+        chunks,
+        revision: data.revision + 1,
+        index: buildIndex(chunks),
+      });
       return { layers };
     });
   },
@@ -91,11 +106,32 @@ export const useFeatureStore = create<FeatureStoreState>()((set, get) => ({
     });
   },
 
+  clearAll: () => set({ layers: new Map() }),
+
+  getFeatureCount: (layerId) => {
+    const data = get().layers.get(layerId);
+    if (!data) return 0;
+    return countChunkedFeatures(data.chunks);
+  },
+
   getFeaturePage: (layerId, offset, limit) => {
     const data = get().layers.get(layerId);
-    if (!data) return [];
-    const flat: GeoFeature[] = [];
-    for (const chunk of data.chunks) flat.push(...chunk);
-    return flat.slice(offset, offset + limit);
+    if (!data || limit <= 0) return [];
+
+    const out: GeoFeature[] = [];
+    let skip = offset;
+    for (const chunk of data.chunks) {
+      if (skip >= chunk.length) {
+        skip -= chunk.length;
+        continue;
+      }
+      const start = skip;
+      skip = 0;
+      for (let i = start; i < chunk.length && out.length < limit; i++) {
+        out.push(chunk[i]!);
+      }
+      if (out.length >= limit) break;
+    }
+    return out;
   },
 }));

@@ -5,13 +5,13 @@ alwaysApply: true
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan:
-`specs/002-data-import-layer/plan.md`
+`specs/003-geospatial-processing-engine/plan.md`
 
 Quick reference:
 - **App**: `apps/geolibre-survey`
-- **Packages**: `@survey/core`, `@survey/ui`, `@survey/map`, `@survey/workers`, `@survey/wasm`, `@survey/plugins`, `@survey/import` (new Phase 2)
-- **Spec**: `specs/002-data-import-layer/spec.md`
-- **Contracts**: `specs/002-data-import-layer/contracts/`
-- **Sample data**: `sample-data/survey/`
-- **Branch**: `002-data-import-layer`
+- **Packages**: `@survey/core`, `@survey/ui`, `@survey/map`, `@survey/workers`, `@survey/wasm`, `@survey/plugins`, `@survey/import`, `@survey/duckdb`, `@survey/coords`, `@survey/geometry`, `@survey/spatial`, `@survey/export` (new Phase 3)
+- **Spec**: `specs/003-geospatial-processing-engine/spec.md`
+- **Contracts**: `specs/003-geospatial-processing-engine/contracts/`
+- **Sample data**: `sample-data/survey/`, `sample-data/survey/large/`, `sample-data/survey/vn2000/`, `sample-data/survey/shapefile/`
+- **Branch**: `003-geospatial-processing-engine`
 <!-- SPECKIT END -->

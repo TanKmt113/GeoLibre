@@ -1,0 +1,23 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "p1",
+      "geometry": { "type": "Point", "coordinates": [105.8342, 21.0278] },
+      "properties": { "name": "Hanoi Center", "zone": "hn" }
+    },
+    {
+      "type": "Feature",
+      "id": "p2",
+      "geometry": { "type": "Point", "coordinates": [105.85, 21.04] },
+      "properties": { "name": "East Hanoi", "zone": "hn" }
+    },
+    {
+      "type": "Feature",
+      "id": "p3",
+      "geometry": { "type": "Point", "coordinates": [105.82, 21.01] },
+      "properties": { "name": "South Hanoi", "zone": "hn" }
+    }
+  ]
+}

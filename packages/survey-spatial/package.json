@@ -1,0 +1,18 @@
+{
+  "name": "@survey/spatial",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@survey/core": "*",
+    "flatbush": "^4.5.1"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.3"
+  }
+}

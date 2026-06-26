@@ -4,16 +4,21 @@ import type {
   GeoFeature,
   ImportPreview,
   ImportUserOptions,
+  LayerNode,
   SurveyEventMap,
 } from "@survey/core";
 import {
   DEFAULT_IMPORT_OPTIONS,
+  MAP_FEATURE_SYNC_CAP,
   createAddLayerCommand,
   useFeatureStore,
   useImportStore,
   useProjectStore,
 } from "@survey/core";
 import type { WorkerManager } from "@survey/workers";
+import type { DatabaseManager } from "@survey/duckdb";
+import { registerLayerRows, layerTableId } from "@survey/duckdb";
+import type { CrsDetector } from "@survey/coords";
 import { FileDetector } from "./file-detector.js";
 import type { ImporterRegistry } from "./importer-registry.js";
 import { LayerBuilder } from "./layer-builder.js";
@@ -23,6 +28,8 @@ export interface ImportManagerDeps {
   workers: WorkerManager;
   bus: EventBus<SurveyEventMap>;
   commands: CommandBus;
+  databaseManager?: DatabaseManager;
+  crsDetector?: CrsDetector;
 }
 
 const FULL_READ_MAX = 8 * 1024 * 1024;
@@ -36,6 +43,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   INVALID_CRS: "Unsupported coordinate reference system",
   ENCODING_ERROR: "Could not decode file with selected encoding",
   MISSING_COORDINATES: "Missing or invalid coordinates in tabular data",
+  MISSING_SHX: "Shapefile index (.shx) is missing",
   UNSUPPORTED_FORMAT: "This file format is not supported",
   FILE_TOO_LARGE: "File exceeds maximum size",
   CANCELLED: "Import was cancelled",
@@ -138,6 +146,25 @@ export class ImportManager {
           ...response.payload.preview,
         };
 
+        if (this.deps.crsDetector) {
+          if (preview.crs?.wkt) {
+            preview.crsDetection = await this.deps.crsDetector.detectFromPrj(
+              preview.crs.wkt,
+            );
+          } else if (preview.formatId === "shapefile") {
+            preview.crsDetection = await this.deps.crsDetector.detectFromFile({
+              formatId: "shapefile",
+              fileName: preview.fileName,
+            });
+          } else if (preview.bounds) {
+            const coords = sampleCoordsFromFeatures(preview.sampleFeatures ?? []);
+            preview.crsDetection = await this.deps.crsDetector.detectFromBounds(
+              preview.bounds,
+              coords,
+            );
+          }
+        }
+
         useImportStore.getState().setActivePreview(preview);
         this.deps.bus.publish("import.previewReady", { jobId });
       } catch (e) {
@@ -190,9 +217,42 @@ export class ImportManager {
 
       useFeatureStore.getState().setLayerData(layer.id, features);
       await this.deps.commands.execute(createAddLayerCommand(layer));
+
+      await this.applyCrsAfterImport(layer, preview, features);
+
+      const tableId = layerTableId(layer.id);
+      if (this.deps.databaseManager) {
+        await registerLayerRows(
+          this.deps.databaseManager,
+          tableId,
+          layer.id,
+          preview.formatId,
+          features,
+        );
+        layer.metadata = {
+          ...layer.metadata,
+          duckdbTableId: tableId,
+        };
+        useProjectStore.getState().updateLayer(layer.id, {
+          metadata: layer.metadata,
+        });
+      }
+
+      const totalFeatures = features.length;
+      const mapDisplayCapped = totalFeatures > MAP_FEATURE_SYNC_CAP;
+      if (mapDisplayCapped) {
+        layer.metadata = {
+          ...layer.metadata,
+          mapDisplayCapped: true,
+          mapDisplayCount: MAP_FEATURE_SYNC_CAP,
+        };
+      }
+
       this.deps.bus.publish("import.completed", {
         jobId: preview.jobId,
         layerId: layer.id,
+        mapDisplayCapped,
+        totalFeatures,
       });
 
       if (preview.userOptions.fitBoundsOnImport && preview.bounds) {
@@ -219,6 +279,7 @@ export class ImportManager {
   async refreshPreview(preview: ImportPreview): Promise<void> {
     const file = this.pendingFiles.get(preview.jobId);
     if (!file) return;
+    useImportStore.getState().setPreviewRefreshing(true);
     const buffer = await readFileBuffer(file);
     try {
       const response = await this.deps.workers.postImport(preview.formatId, {
@@ -238,6 +299,8 @@ export class ImportManager {
       useImportStore.getState().setActivePreview(updated);
     } catch {
       /* keep current preview */
+    } finally {
+      useImportStore.getState().setPreviewRefreshing(false);
     }
   }
 
@@ -253,4 +316,69 @@ export class ImportManager {
     if (!file) return;
     await this.enqueueFiles([file]);
   }
+
+  private async applyCrsAfterImport(
+    layer: LayerNode,
+    preview: ImportPreview,
+    features: GeoFeature[],
+  ): Promise<void> {
+    if (!this.deps.crsDetector) return;
+
+    let detection = preview.crsDetection;
+    if (!detection && preview.bounds) {
+      detection = await this.deps.crsDetector.detectFromBounds(
+        preview.bounds,
+        sampleCoordsFromFeatures(features),
+      );
+    }
+    if (!detection) return;
+
+    const baseMeta = { ...layer.metadata };
+
+    if (detection.requiresWizard) {
+      useProjectStore.getState().updateLayer(layer.id, {
+        metadata: {
+          ...baseMeta,
+          crsPendingWizard: true,
+          crsDetection: detection,
+        },
+      });
+      this.deps.crsDetector.publishWizardOpened(layer.id);
+      return;
+    }
+
+    if (detection.projectionId) {
+      useProjectStore.getState().updateLayer(layer.id, {
+        metadata: {
+          ...baseMeta,
+          crsPendingWizard: false,
+          crsAssignment: {
+            projectionId: detection.projectionId,
+            source: "auto",
+            confidence: detection.confidence,
+            assignedAt: Date.now(),
+          },
+        },
+      });
+      this.deps.crsDetector.publishAssigned(layer.id, {
+        projectionId: detection.projectionId,
+        source: "auto",
+        confidence: detection.confidence,
+        assignedAt: Date.now(),
+      });
+    }
+  }
+}
+
+function sampleCoordsFromFeatures(
+  features: GeoFeature[],
+): [number, number][] {
+  const out: [number, number][] = [];
+  for (const f of features) {
+    if (f.geometry?.type === "Point") {
+      const [x, y] = f.geometry.coordinates;
+      out.push([x, y]);
+    }
+  }
+  return out;
 }

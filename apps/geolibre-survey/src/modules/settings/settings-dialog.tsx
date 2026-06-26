@@ -1,4 +1,4 @@
-import { useAppStore } from "@survey/core";
+import { useAppStore, useProjectStore } from "@survey/core";
 import { Dialog } from "@survey/ui";
 import { useTranslation } from "react-i18next";
 import i18n from "@/i18n";
@@ -15,6 +15,8 @@ export function SettingsDialog({
   const setSettings = useAppStore((s) => s.setSettings);
   const setTheme = useAppStore((s) => s.setTheme);
   const setLanguage = useAppStore((s) => s.setLanguage);
+  const projectSettings = useProjectStore((s) => s.settings);
+  const setProjectSettings = useProjectStore((s) => s.setSettings);
 
   return (
     <Dialog open={open} onClose={onClose} title={t("settings.title")}>
@@ -62,6 +64,15 @@ export function SettingsDialog({
             }
           />
           {t("settings.fps")}
+        </label>
+        <label className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            checked={projectSettings.developerMode}
+            onChange={(e) => setProjectSettings({ developerMode: e.target.checked })}
+            data-testid="settings-developer-mode"
+          />
+          {t("settings.developerMode", "Developer mode")}
         </label>
         <label className="block text-[var(--survey-text-muted)]">
           {t("settings.coordinate")}

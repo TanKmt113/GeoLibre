@@ -1,72 +1,84 @@
+import { ColumnSettings } from "@/modules/attribute/column-settings";
 import { AttributeToolbar } from "@/modules/attribute/attribute-toolbar";
+import { useSurveyServices } from "@/core/providers";
 import {
   useAttributeStore,
-  useFeatureStore,
+  useDuckdbStore,
+  useProjectStore,
   useSelectionStore,
-  type GeoFeature,
 } from "@survey/core";
+import { ensureLayerDuckdbTable } from "@survey/duckdb";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const ROW_HEIGHT = 28;
 
-function filterFeatures(
-  features: GeoFeature[],
-  query: string,
-  sortColumn: string | null,
-  direction: "asc" | "desc",
-): GeoFeature[] {
-  let rows = features;
-  if (query) {
-    const q = query.toLowerCase();
-    rows = rows.filter((f) =>
-      Object.values(f.properties).some((v) =>
-        String(v).toLowerCase().includes(q),
-      ),
-    );
-  }
-  if (sortColumn) {
-    rows = [...rows].sort((a, b) => {
-      const av = String(a.properties[sortColumn] ?? "");
-      const bv = String(b.properties[sortColumn] ?? "");
-      return direction === "asc" ? av.localeCompare(bv) : bv.localeCompare(av);
-    });
-  }
-  return rows;
-}
-
 export function AttributeTable() {
   const layerId = useAttributeStore((s) => s.layerId);
-  const searchQuery = useAttributeStore((s) => s.searchQuery);
-  const sortColumn = useAttributeStore((s) => s.sortColumn);
-  const sortDirection = useAttributeStore((s) => s.sortDirection);
+  const tableId = useAttributeStore((s) => s.tableId);
+  const pageSize = useAttributeStore((s) => s.pageSize);
+  const scrollOffset = useAttributeStore((s) => s.scrollOffset);
+  const visibleColumns = useAttributeStore((s) => s.visibleColumns);
   const selectFeatures = useSelectionStore((s) => s.selectFeatures);
   const setActiveLayer = useSelectionStore((s) => s.setActiveLayer);
   const flash = useSelectionStore((s) => s.flashFeature);
   const selectedIds = useSelectionStore((s) => s.selectedFeatureIds);
-  const revision = useFeatureStore((s) =>
-    layerId ? (s.layers.get(layerId)?.revision ?? 0) : 0,
-  );
-  const updateFeatureProperty = useFeatureStore((s) => s.updateFeatureProperty);
+  const { duckdb, export: exportEngine } = useSurveyServices();
 
-  const rawFeatures = useMemo(() => {
-    if (!layerId) return [];
-    return useFeatureStore.getState().getFeaturePage(layerId, 0, 100_000);
-  }, [layerId, revision]);
+  const [rows, setRows] = useState<Record<string, unknown>[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
+  const [loading, setLoading] = useState(false);
 
-  const features = useMemo(
-    () => filterFeatures(rawFeatures, searchQuery, sortColumn, sortDirection),
-    [rawFeatures, searchQuery, sortColumn, sortDirection],
+  const reg = useDuckdbStore((s) =>
+    tableId ? s.registeredTables.get(tableId) : undefined,
   );
+
+  const searchQuery = useAttributeStore((s) => s.searchQuery);
+  const sortColumn = useAttributeStore((s) => s.sortColumn);
+  const sortDirection = useAttributeStore((s) => s.sortDirection);
+  const filters = useAttributeStore((s) => s.filters);
+
+  const loadPage = useCallback(async () => {
+    if (!layerId || !tableId) return;
+    setLoading(true);
+    try {
+      const layer = useProjectStore.getState().layers.find((l) => l.id === layerId);
+      const sourceFormat =
+        (layer?.metadata?.source as { formatId?: string } | undefined)?.formatId ??
+        "geojson";
+      await ensureLayerDuckdbTable(duckdb.db, layerId, sourceFormat);
+
+      const state = useAttributeStore.getState();
+      const page = await duckdb.table.getPage(state);
+      setRows(page.rows);
+      setTotalCount(page.totalCount);
+      if (reg?.columns.length) {
+        duckdb.table.setColumns(tableId, reg.columns);
+      }
+      if (state.visibleColumns.length === 0 && page.rows[0]) {
+        const cols = Object.keys(page.rows[0]).filter((k) => k !== "__feature_id");
+        if (cols.length > 0) {
+          useAttributeStore.getState().setVisibleColumns(cols);
+        }
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, [duckdb.db, duckdb.table, layerId, tableId, reg?.columns, searchQuery, sortColumn, sortDirection, filters, scrollOffset, pageSize]);
+
+  useEffect(() => {
+    void loadPage();
+  }, [loadPage]);
 
   const columns = useMemo(() => {
-    const sample = features[0]?.properties ?? {};
-    return Object.keys(sample);
-  }, [features]);
+    if (visibleColumns.length) return visibleColumns;
+    const sample = rows[0] ?? {};
+    return Object.keys(sample).filter((k) => k !== "__feature_id");
+  }, [rows, visibleColumns]);
 
   const parentRef = useRef<HTMLDivElement>(null);
   const virtualizer = useVirtualizer({
-    count: features.length,
+    count: rows.length,
     getScrollElement: () => parentRef.current,
     estimateSize: () => ROW_HEIGHT,
   });
@@ -77,9 +89,27 @@ export function AttributeTable() {
 
   if (!layerId) return null;
 
-  const onRowClick = (f: GeoFeature) => {
-    selectFeatures([f.id]);
-    flash(f.id);
+  const onRowClick = (row: Record<string, unknown>) => {
+    const id = String(row.__feature_id ?? "");
+    if (!id) return;
+    selectFeatures([id]);
+    flash(id);
+  };
+
+  const handleExportFiltered = async () => {
+    if (!layerId) return;
+    const layer = useProjectStore.getState().layers.find((l) => l.id === layerId);
+    const sourceFormat =
+      (layer?.metadata?.source as { formatId?: string } | undefined)?.formatId ??
+      "geojson";
+    await ensureLayerDuckdbTable(duckdb.db, layerId, sourceFormat);
+    const sql = duckdb.table.exportQuery(useAttributeStore.getState());
+    if (!sql) return;
+    try {
+      await exportEngine.exportFiltered(layerId, sql, "csv");
+    } catch {
+      /* toast from engine events in future US9 */
+    }
   };
 
   return (
@@ -87,7 +117,11 @@ export function AttributeTable() {
       className="flex h-48 flex-col border-t border-[var(--survey-border)] bg-[var(--survey-panel)]"
       data-testid="attribute-table"
     >
-      <AttributeToolbar />
+      <AttributeToolbar onExportFiltered={() => void handleExportFiltered()} />
+      <ColumnSettings columns={columns} />
+      {loading ? (
+        <div className="p-2 text-xs text-[var(--survey-muted)]">Loading…</div>
+      ) : null}
       <div ref={parentRef} className="min-h-0 flex-1 overflow-auto">
         <table className="w-full text-xs">
           <thead className="sticky top-0 bg-[var(--survey-panel-header)]">
@@ -101,11 +135,12 @@ export function AttributeTable() {
           </thead>
           <tbody style={{ height: `${virtualizer.getTotalSize()}px`, position: "relative" }}>
             {virtualizer.getVirtualItems().map((vRow) => {
-              const f = features[vRow.index]!;
-              const selected = selectedIds.includes(f.id);
+              const row = rows[vRow.index]!;
+              const featureId = String(row.__feature_id ?? vRow.index);
+              const selected = selectedIds.includes(featureId);
               return (
                 <tr
-                  key={f.id}
+                  key={`${featureId}-${vRow.index}`}
                   className={selected ? "bg-blue-100 dark:bg-blue-900/30" : ""}
                   style={{
                     position: "absolute",
@@ -115,19 +150,12 @@ export function AttributeTable() {
                     height: `${vRow.size}px`,
                     transform: `translateY(${vRow.start}px)`,
                   }}
-                  onClick={() => onRowClick(f)}
+                  onClick={() => onRowClick(row)}
                   data-testid="attribute-row"
                 >
                   {columns.map((col) => (
                     <td key={col} className="px-2 py-1">
-                      <input
-                        className="w-full bg-transparent"
-                        value={String(f.properties[col] ?? "")}
-                        onChange={(e) =>
-                          updateFeatureProperty(layerId, f.id, col, e.target.value)
-                        }
-                        onClick={(e) => e.stopPropagation()}
-                      />
+                      {String(row[col] ?? "")}
                     </td>
                   ))}
                 </tr>
@@ -135,6 +163,9 @@ export function AttributeTable() {
             })}
           </tbody>
         </table>
+      </div>
+      <div className="border-t px-2 py-1 text-xs text-[var(--survey-muted)]">
+        {totalCount.toLocaleString()} rows
       </div>
     </div>
   );

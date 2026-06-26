@@ -1,3 +1,7 @@
+import { ExportToolbarButton } from "@/modules/export/export-toolbar-button";
+import { BatchTransformToolbarButton } from "@/modules/coords/batch-transform-toolbar-button";
+import { GeometryToolbarButton } from "@/modules/processing/geometry-toolbar-button";
+import { ValidationToolbarButton } from "@/modules/processing/validation-toolbar-button";
 import { ImportToolbarButton } from "@/modules/import/import-toolbar-button";
 import { SelectionToolbar } from "@/modules/selection/selection-toolbar";
 import { useSurveyServices } from "@/core/providers";
@@ -64,6 +68,10 @@ export function SurveyToolbar() {
             </Button>
             <ToolbarDivider />
             <ImportToolbarButton />
+            <BatchTransformToolbarButton />
+            <GeometryToolbarButton />
+            <ValidationToolbarButton />
+            <ExportToolbarButton />
           </>
         }
         center={

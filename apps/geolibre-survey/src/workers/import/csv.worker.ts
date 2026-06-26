@@ -5,11 +5,15 @@ import {
   countFeatures,
   detectGeometryType,
   decodeCsvText,
+  guessColumnMapping,
+  countValidCoordinateRows,
   rowsToPointFeatures,
   validateTabularRows,
 } from "@survey/import/worker";
 
 const cancelled = new Set<string>();
+/** Preview only builds features for this many rows (full parse on confirm). */
+const PREVIEW_FEATURE_CAP = 5_000;
 
 self.onmessage = (event: MessageEvent<ImportWorkerRequest>) => {
   const msg = event.data;
@@ -30,19 +34,26 @@ self.onmessage = (event: MessageEvent<ImportWorkerRequest>) => {
     });
 
     const headers = parsed.meta.fields ?? [];
-    const rows = (parsed.data ?? []).slice(0, 100);
-    const mapping = options.columnMapping ?? {
-      x: headers.find((h) => /^(x|lon|lng|longitude)$/i.test(h)) ?? headers[0] ?? "",
-      y: headers.find((h) => /^(y|lat|latitude)$/i.test(h)) ?? headers[1] ?? "",
-    };
+    const previewRows = (parsed.data ?? []).slice(0, 100);
+    const mapping = options.columnMapping ?? guessColumnMapping(headers);
 
     const allRows = parsed.data ?? [];
-    const { features, issues } = rowsToPointFeatures(allRows, mapping);
+    const isPreview = msg.kind === "preview";
+    const rowsForFeatures = isPreview
+      ? allRows.slice(0, PREVIEW_FEATURE_CAP)
+      : allRows;
+
+    const { features, issues } = rowsToPointFeatures(rowsForFeatures, mapping);
     const validation = validateTabularRows(features, issues);
     const bounds = calculateBounds(features);
     const geometryType = detectGeometryType(features);
 
-    if (msg.kind === "preview") {
+    if (isPreview) {
+      const featureCount =
+        allRows.length > PREVIEW_FEATURE_CAP
+          ? countValidCoordinateRows(allRows, mapping)
+          : countFeatures(features);
+
       post({
         kind: "preview-result",
         jobId,
@@ -50,10 +61,10 @@ self.onmessage = (event: MessageEvent<ImportWorkerRequest>) => {
           preview: {
             validation,
             geometryType,
-            featureCount: countFeatures(features),
+            featureCount,
             bounds,
             sampleFeatures: features.slice(0, 50),
-            tabularPreview: { headers, rows: rows.slice(0, 20) },
+            tabularPreview: { headers, rows: previewRows.slice(0, 20) },
             crs: { epsg: 4326, wkt: null, assumed: true },
           },
         },

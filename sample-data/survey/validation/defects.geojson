@@ -1,0 +1,32 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "dup",
+      "geometry": { "type": "Point", "coordinates": [105.8, 21.0] },
+      "properties": { "label": "A" }
+    },
+    {
+      "type": "Feature",
+      "id": "dup2",
+      "geometry": { "type": "Point", "coordinates": [105.8, 21.0] },
+      "properties": { "label": "B" }
+    },
+    {
+      "type": "Feature",
+      "id": "bad-ring",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[105.8, 21.0], [105.81, 21.01], [105.8, 21.0]]]
+      },
+      "properties": { "label": "degenerate" }
+    },
+    {
+      "type": "Feature",
+      "id": "null-island",
+      "geometry": { "type": "Point", "coordinates": [0, 0] },
+      "properties": { "label": "suspicious-crs" }
+    }
+  ]
+}

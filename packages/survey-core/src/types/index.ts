@@ -62,7 +62,7 @@ export type LayerNode =
   | LayerGroupNode
   | (LayerNodeBase & { type: Exclude<LayerType, "group" | "folder"> });
 
-export const PROJECT_SCHEMA_VERSION = "1.1.0";
+export const PROJECT_SCHEMA_VERSION = "1.2.0";
 export const STORAGE_PREFIX = "geolibre-survey:v1:";
 
 export const DEFAULT_MAP_VIEW: MapViewState = {
@@ -103,6 +103,10 @@ export const DEFAULT_DOCK_LAYOUT: DockLayout = {
 export type WorkerType =
   | "coordinate"
   | "duckdb"
+  | "transform"
+  | "geometry"
+  | "export"
+  | "validate"
   | "cad"
   | "lidar"
   | "raster"

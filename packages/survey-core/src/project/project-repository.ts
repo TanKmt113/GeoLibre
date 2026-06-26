@@ -9,7 +9,7 @@ import {
 } from "../types/index.js";
 import type { ProjectSettings } from "../types/settings.js";
 import { DEFAULT_PROJECT_SETTINGS } from "../types/settings.js";
-import { StorageQuotaError } from "./project-errors.js";
+import type { ProcessingJobSummary } from "./processing-job-summaries.js";
 
 export interface ProjectRecord {
   id: string;
@@ -22,6 +22,7 @@ export interface ProjectRecord {
   layers: LayerNode[];
   dockLayout: DockLayout;
   mapView: MapViewState;
+  processingJobSummaries?: ProcessingJobSummary[];
 }
 
 export interface ProjectIndexEntry {
@@ -45,6 +46,7 @@ export function serializeProject(state: {
   settings: ProjectSettings;
   dockLayout: DockLayout;
   createdAt?: string;
+  processingJobSummaries?: ProcessingJobSummary[];
 }): ProjectRecord {
   const now = new Date().toISOString();
   return {
@@ -58,22 +60,45 @@ export function serializeProject(state: {
     layers: state.layers,
     dockLayout: state.dockLayout,
     mapView: state.mapView,
+    processingJobSummaries: state.processingJobSummaries,
   };
 }
 
 export function deserializeProject(record: ProjectRecord): ProjectRecord {
   const version = record.schemaVersion ?? "1.0.0";
-  if (version !== SCHEMA && version !== "1.0.0") {
+  if (
+    version !== SCHEMA &&
+    version !== "1.0.0" &&
+    version !== "1.1.0"
+  ) {
     throw new Error(`Unsupported schema: ${record.schemaVersion}`);
   }
-  const migrated =
-    version === "1.0.0" ? { ...record, schemaVersion: SCHEMA } : record;
+  let migrated: ProjectRecord =
+    version === "1.0.0" ? { ...record, schemaVersion: "1.1.0" } : record;
+  if (migrated.schemaVersion === "1.1.0") {
+    migrated = { ...migrated, schemaVersion: SCHEMA };
+  }
   return {
     ...migrated,
     schemaVersion: SCHEMA,
     settings: { ...DEFAULT_PROJECT_SETTINGS, ...migrated.settings },
     dockLayout: { ...DEFAULT_DOCK_LAYOUT, ...migrated.dockLayout },
     mapView: { ...DEFAULT_MAP_VIEW, ...migrated.mapView },
+    layers: migrated.layers.map(normalizeLayerCrsMetadata),
+    processingJobSummaries: migrated.processingJobSummaries ?? [],
+  };
+}
+
+/** Preserve crsAssignment / crsDetection on layer metadata (schema 1.2.0). */
+function normalizeLayerCrsMetadata(layer: LayerNode): LayerNode {
+  const meta = layer.metadata ?? {};
+  if (!meta.crsAssignment && !meta.crsPendingWizard) return layer;
+  return {
+    ...layer,
+    metadata: {
+      ...meta,
+      crsPendingWizard: meta.crsPendingWizard === true,
+    },
   };
 }
 

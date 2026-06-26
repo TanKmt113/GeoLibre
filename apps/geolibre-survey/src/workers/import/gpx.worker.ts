@@ -8,17 +8,9 @@ import {
   countFeatures,
   normalizeToFeatureCollection,
 } from "@survey/import/worker";
+import { parseXmlDocument } from "./xml-parse.js";
 
 const cancelled = new Set<string>();
-
-function parseXml(buffer: ArrayBuffer): Document {
-  const text = new TextDecoder("utf-8").decode(buffer);
-  const doc = new DOMParser().parseFromString(text, "text/xml");
-  if (doc.querySelector("parsererror")) {
-    throw new Error("Invalid XML");
-  }
-  return doc;
-}
 
 self.onmessage = (event: MessageEvent<ImportWorkerRequest>) => {
   const msg = event.data;
@@ -31,8 +23,8 @@ self.onmessage = (event: MessageEvent<ImportWorkerRequest>) => {
   const post = (response: ImportWorkerResponse) => self.postMessage(response);
 
   try {
-    const doc = parseXml(buffer);
-    const collection = normalizeToFeatureCollection(gpx(doc));
+    const doc = parseXmlDocument(buffer);
+    const collection = normalizeToFeatureCollection(gpx(doc.documentElement));
     const validation = validateFeatureCollection(collection);
     const features = featuresFromCollection(collection);
 

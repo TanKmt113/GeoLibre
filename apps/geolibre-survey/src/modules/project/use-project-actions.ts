@@ -1,7 +1,9 @@
 import {
   ProjectRepository,
+  collectProcessingJobSummaries,
   serializeProject,
   useNotificationStore,
+  useProcessingStore,
   useProjectStore,
 } from "@survey/core";
 import { useSurveyServices } from "@/core/providers";
@@ -10,13 +12,21 @@ import { useCallback } from "react";
 const repo = new ProjectRepository();
 
 export function useProjectActions() {
-  const { bus } = useSurveyServices();
+  const { bus, workers } = useSurveyServices();
   const addToast = useNotificationStore((s) => s.addToast);
 
   const saveProject = useCallback(async () => {
     const state = useProjectStore.getState();
     if (!state.id) return;
     const existing = repo.load(state.id);
+    const processing = useProcessingStore.getState();
+    const processingJobSummaries = collectProcessingJobSummaries({
+      workerJobs: workers.listJobs(),
+      transformations: processing.transformations,
+      exports: processing.exports,
+      validations: processing.validations,
+      previous: existing?.processingJobSummaries,
+    });
     const record = serializeProject({
       id: state.id,
       name: state.name,
@@ -26,6 +36,7 @@ export function useProjectActions() {
       settings: state.settings,
       dockLayout: state.dockLayout,
       createdAt: existing?.createdAt,
+      processingJobSummaries,
     });
     try {
       repo.save(record);
@@ -38,7 +49,7 @@ export function useProjectActions() {
         "error",
       );
     }
-  }, [bus, addToast]);
+  }, [bus, addToast, workers]);
 
   const closeProject = useCallback(() => {
     useProjectStore.getState().clearProject();

@@ -3,8 +3,7 @@ import {
   MapController,
   CompassControl,
   LayerSyncController,
-  queryFeaturesAtPoint,
-  getSurveyLayerIds,
+  hitTestFeatureAtPoint,
   attachBoxSelect,
   flashFeature,
 } from "@survey/map";
@@ -19,6 +18,7 @@ import { DropZone } from "@/modules/import/drop-zone";
 import { FeaturePopup } from "@/modules/map/feature-popup";
 import { FeatureTooltip } from "@/modules/map/feature-tooltip";
 import type { GeoFeature } from "@survey/core";
+import type { MeasurementResult } from "@survey/geometry";
 import type maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
@@ -50,6 +50,8 @@ export function MapCanvas() {
     lngLat: { lng: number; lat: number };
   } | null>(null);
   const [tooltip, setTooltip] = useState<string | null>(null);
+  const [geometryOverlay, setGeometryOverlay] =
+    useState<GeoJSON.FeatureCollection | null>(null);
 
   const { bus } = useSurveyServices();
 
@@ -69,6 +71,23 @@ export function MapCanvas() {
       u1();
       u2();
     };
+  }, [bus]);
+
+  useEffect(() => {
+    return bus.subscribe("geometry.completed", ({ result }) => {
+      const r = result as MeasurementResult | undefined;
+      if (!r?.geometry) return;
+      setGeometryOverlay({
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            properties: { op: r.op },
+            geometry: r.geometry,
+          },
+        ],
+      });
+    });
   }, [bus]);
 
   useEffect(() => {
@@ -126,17 +145,25 @@ export function MapCanvas() {
     };
 
     const onClick = (e: maplibregl.MapMouseEvent) => {
-      const layerIds = getSurveyLayerIds(map);
-      const hits = queryFeaturesAtPoint(map, e.point, layerIds);
-      if (!hits.length) {
+      const layerId =
+        activeLayerId ??
+        useProjectStore.getState().layers.find((l) => l.type === "vector")?.id;
+      if (!layerId) {
         setPopup(null);
         return;
       }
-      const hit = hits[0]!;
-      const layerId =
-        activeLayerId ?? useProjectStore.getState().layers.find((l) => l.type === "vector")?.id;
-      if (!layerId) return;
-      const featureId = String(hit.id ?? hit.properties?.id ?? "");
+
+      const featureId = hitTestFeatureAtPoint(
+        map,
+        layerId,
+        e.lngLat,
+        e.point,
+      );
+      if (!featureId) {
+        setPopup(null);
+        return;
+      }
+
       const stored = useFeatureStore.getState().getFeature(layerId, featureId);
       if (stored) {
         selectFeatures([featureId], selectionMode === "multi");
@@ -146,12 +173,24 @@ export function MapCanvas() {
     };
 
     const onHover = (e: maplibregl.MapMouseEvent) => {
-      const layerIds = getSurveyLayerIds(map);
-      const hits = queryFeaturesAtPoint(map, e.point, layerIds);
-      if (hits[0]) {
-        const id = String(hits[0].id ?? "");
-        setHoverFeature(id);
-        setTooltip(id);
+      const layerId =
+        activeLayerId ??
+        useProjectStore.getState().layers.find((l) => l.type === "vector")?.id;
+      if (!layerId) {
+        setHoverFeature(null);
+        setTooltip(null);
+        return;
+      }
+
+      const featureId = hitTestFeatureAtPoint(
+        map,
+        layerId,
+        e.lngLat,
+        e.point,
+      );
+      if (featureId) {
+        setHoverFeature(featureId);
+        setTooltip(featureId);
       } else {
         setHoverFeature(null);
         setTooltip(null);
@@ -217,6 +256,61 @@ export function MapCanvas() {
     if (!flashId || !activeLayerId || !syncRef.current) return;
     flashFeature(syncRef.current, activeLayerId, flashId);
   }, [flashId, activeLayerId]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+
+    const sourceId = "survey-geometry-overlay";
+    const lineId = "survey-geometry-overlay-line";
+    const fillId = "survey-geometry-overlay-fill";
+    const circleId = "survey-geometry-overlay-circle";
+
+    const removeOverlay = () => {
+      for (const id of [circleId, fillId, lineId]) {
+        if (map.getLayer(id)) map.removeLayer(id);
+      }
+      if (map.getSource(sourceId)) map.removeSource(sourceId);
+    };
+
+    if (!geometryOverlay) {
+      removeOverlay();
+      return;
+    }
+
+    const existing = map.getSource(sourceId) as maplibregl.GeoJSONSource | undefined;
+    if (existing) {
+      existing.setData(geometryOverlay);
+      return;
+    }
+
+    map.addSource(sourceId, { type: "geojson", data: geometryOverlay });
+    map.addLayer({
+      id: fillId,
+      type: "fill",
+      source: sourceId,
+      filter: ["==", ["geometry-type"], "Polygon"],
+      paint: { "fill-color": "#f59e0b", "fill-opacity": 0.25 },
+    });
+    map.addLayer({
+      id: lineId,
+      type: "line",
+      source: sourceId,
+      filter: ["any", ["==", ["geometry-type"], "LineString"], ["==", ["geometry-type"], "Polygon"]],
+      paint: { "line-color": "#f59e0b", "line-width": 2 },
+    });
+    map.addLayer({
+      id: circleId,
+      type: "circle",
+      source: sourceId,
+      filter: ["==", ["geometry-type"], "Point"],
+      paint: { "circle-radius": 6, "circle-color": "#f59e0b" },
+    });
+
+    return () => {
+      removeOverlay();
+    };
+  }, [geometryOverlay]);
 
   return (
     <DropZone>

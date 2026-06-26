@@ -5,7 +5,43 @@ import type {
   ImportUserOptions,
 } from "@survey/core";
 
-export function decodeCsvText(buffer: ArrayBuffer, encoding: ImportUserOptions["encoding"]): string {
+/** Heuristic lon/lat column pairing for CSV/Excel imports. */
+export function guessColumnMapping(headers: string[]): ColumnMapping {
+  const pick = (patterns: RegExp[]) =>
+    headers.find((h) => patterns.some((p) => p.test(h.trim())));
+
+  const x =
+    pick([/^lon$/i, /^lng$/i, /^longitude$/i, /^x$/i, /east/i]) ??
+    headers.find((h) => /lon|lng|long/i.test(h)) ??
+    headers[0] ??
+    "";
+  const y =
+    pick([/^lat$/i, /^latitude$/i, /^y$/i, /north/i]) ??
+    headers.find((h) => /lat/i.test(h) && !/lon|lng|long/i.test(h)) ??
+    headers[1] ??
+    "";
+
+  return { x, y };
+}
+
+/** Count rows with parseable coordinates without building features. */
+export function countValidCoordinateRows(
+  rows: Record<string, string>[],
+  mapping: ColumnMapping,
+): number {
+  let count = 0;
+  for (const row of rows) {
+    const x = parseFloat(row[mapping.x] ?? "");
+    const y = parseFloat(row[mapping.y] ?? "");
+    if (Number.isFinite(x) && Number.isFinite(y)) count++;
+  }
+  return count;
+}
+
+export function decodeCsvText(
+  buffer: ArrayBuffer,
+  encoding: ImportUserOptions["encoding"],
+): string {
   if (encoding === "ansi") {
     try {
       return new TextDecoder("windows-1252").decode(buffer);

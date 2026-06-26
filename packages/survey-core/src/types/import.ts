@@ -76,6 +76,19 @@ export interface ImportPreview {
   tabularPreview?: TabularPreview;
   excelSheetNames?: string[];
   userOptions: ImportUserOptions;
+  /** Populated by CrsDetector during preview (Phase 3). */
+  crsDetection?: {
+    projectionId: string | null;
+    label: string;
+    confidence: number;
+    requiresWizard: boolean;
+    method: string;
+    candidates: Array<{
+      projectionId: string;
+      label?: string;
+      confidence: number;
+    }>;
+  };
 }
 
 export interface ImportJobRecord {
