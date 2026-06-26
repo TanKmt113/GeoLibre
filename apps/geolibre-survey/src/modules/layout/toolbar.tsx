@@ -3,6 +3,7 @@ import { BatchTransformToolbarButton } from "@/modules/coords/batch-transform-to
 import { GeometryToolbarButton } from "@/modules/processing/geometry-toolbar-button";
 import { ValidationToolbarButton } from "@/modules/processing/validation-toolbar-button";
 import { ImportToolbarButton } from "@/modules/import/import-toolbar-button";
+import { AddDataMenu } from "@/modules/import/add-data-menu";
 import { SelectionToolbar } from "@/modules/selection/selection-toolbar";
 import { useSurveyServices } from "@/core/providers";
 import { SettingsDialog } from "@/modules/settings/settings-dialog";
@@ -68,6 +69,7 @@ export function SurveyToolbar() {
             </Button>
             <ToolbarDivider />
             <ImportToolbarButton />
+            <AddDataMenu />
             <BatchTransformToolbarButton />
             <GeometryToolbarButton />
             <ValidationToolbarButton />

@@ -58,6 +58,29 @@ export interface SurveyEventMap {
   "crs.wizardOpened": { layerId: string };
   "crs.assigned": { layerId: string; projectionId: string };
   "validation.completed": { jobId: string; findingCount: number };
+  "cad.import.started": { jobId: string; filename: string };
+  "cad.import.progress": { jobId: string; percent: number; entityCount?: number };
+  "cad.import.completed": {
+    jobId: string;
+    layerCount: number;
+    entityCount: number;
+  };
+  "cad.export.completed": { jobId: string; byteLength: number };
+  "cogo.completed": { jobId: string; op: string; metrics?: Record<string, number> };
+  "cogo.failed": { jobId: string; code: string; message: string };
+  "topology.started": { jobId: string; op: string };
+  "topology.progress": { jobId: string; percent: number };
+  "topology.completed": { jobId: string; outputCount: number };
+  "topology.failed": { jobId: string; message: string };
+  "snap.acquired": { mode: string; position: GeoJSON.Position };
+  "parcel.edit.completed": { operation: string; featureIds: string[] };
+  "edit.tool-changed": { tool: string | null };
+  "edit.completed": { tool: string; featureIds: string[] };
+  "edit.blocked": { reason: string; layerId?: string };
+  "print.export.started": { layoutId: string };
+  "print.export.completed": { layoutId: string; pageCount: number };
+  "report.generation.started": { reportId: string; type: string };
+  "report.generation.completed": { reportId: string; format: string };
 }
 
 export type SurveyEventType = keyof SurveyEventMap;

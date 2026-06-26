@@ -69,6 +69,32 @@ export interface ExportEngineContract {
   ): Promise<{ fileName: string; blob: Blob }>;
 }
 
+export interface CadEngineContract {
+  importDxf(
+    file: ArrayBuffer,
+    options?: Record<string, unknown>,
+  ): Promise<unknown>;
+  exportDxf(request: Record<string, unknown>): Promise<ArrayBuffer>;
+  probeDxf(file: ArrayBuffer): Promise<unknown>;
+}
+
+export interface CogoEngineContract {
+  run(op: string, input: Record<string, unknown>): Promise<unknown>;
+  validate(op: string, input: Record<string, unknown>): Promise<unknown>;
+}
+
+export interface TopologyEngineContract {
+  run(op: string, input: Record<string, unknown>): Promise<unknown>;
+}
+
+export interface SnapEngineContract {
+  hitTest(
+    cursor: GeoJSON.Position,
+    context?: Record<string, unknown>,
+  ): Promise<unknown>;
+  rebuildIndex(layers: unknown[]): Promise<void>;
+}
+
 export type EngineBackend = "js" | "wasm";
 
 export interface EngineRegistry {
@@ -76,10 +102,18 @@ export interface EngineRegistry {
   coords: CoordinateEngine | null;
   geometry: GeometryEngineContract | null;
   export: ExportEngineContract | null;
+  cad: CadEngineContract | null;
+  cogo: CogoEngineContract | null;
+  topology: TopologyEngineContract | null;
+  snap: SnapEngineContract | null;
   setDuckdb(engine: DatabaseManager): void;
   setCoords(engine: CoordinateEngine): void;
   setGeometry(engine: GeometryEngineContract): void;
   setExport(engine: ExportEngineContract): void;
+  setCad(engine: CadEngineContract): void;
+  setCogo(engine: CogoEngineContract): void;
+  setTopology(engine: TopologyEngineContract): void;
+  setSnap(engine: SnapEngineContract): void;
 }
 
 class EngineRegistryImpl implements EngineRegistry {
@@ -87,6 +121,10 @@ class EngineRegistryImpl implements EngineRegistry {
   coords: CoordinateEngine | null = null;
   geometry: GeometryEngineContract | null = null;
   export: ExportEngineContract | null = null;
+  cad: CadEngineContract | null = null;
+  cogo: CogoEngineContract | null = null;
+  topology: TopologyEngineContract | null = null;
+  snap: SnapEngineContract | null = null;
 
   setDuckdb(engine: DatabaseManager): void {
     this.duckdb = engine;
@@ -99,6 +137,18 @@ class EngineRegistryImpl implements EngineRegistry {
   }
   setExport(engine: ExportEngineContract): void {
     this.export = engine;
+  }
+  setCad(engine: CadEngineContract): void {
+    this.cad = engine;
+  }
+  setCogo(engine: CogoEngineContract): void {
+    this.cogo = engine;
+  }
+  setTopology(engine: TopologyEngineContract): void {
+    this.topology = engine;
+  }
+  setSnap(engine: SnapEngineContract): void {
+    this.snap = engine;
   }
 }
 

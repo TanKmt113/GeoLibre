@@ -67,9 +67,13 @@ export function MapCanvas() {
     const u2 = bus.subscribe("map.fitBounds", ({ bounds }) => {
       syncRef.current?.fitBounds(bounds);
     });
+    const u3 = bus.subscribe("cad.import.completed", () => {
+      syncRef.current?.sync();
+    });
     return () => {
       u1();
       u2();
+      u3();
     };
   }, [bus]);
 

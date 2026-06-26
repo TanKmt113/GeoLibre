@@ -9,6 +9,8 @@ import {
 } from "../types/index.js";
 import type { ProjectSettings } from "../types/settings.js";
 import { DEFAULT_PROJECT_SETTINGS } from "../types/settings.js";
+import type { LayerStateSnapshot } from "../store/cad-store.js";
+import type { PrintLayout } from "../types/phase4.js";
 import type { ProcessingJobSummary } from "./processing-job-summaries.js";
 
 export interface ProjectRecord {
@@ -23,6 +25,14 @@ export interface ProjectRecord {
   dockLayout: DockLayout;
   mapView: MapViewState;
   processingJobSummaries?: ProcessingJobSummary[];
+  cadLayerSnapshots?: LayerStateSnapshot[];
+  printLayouts?: PrintLayout[];
+  cogoJobSummaries?: Array<{
+    id: string;
+    operation: string;
+    status: string;
+    createdAt: number;
+  }>;
 }
 
 export interface ProjectIndexEntry {
@@ -69,13 +79,17 @@ export function deserializeProject(record: ProjectRecord): ProjectRecord {
   if (
     version !== SCHEMA &&
     version !== "1.0.0" &&
-    version !== "1.1.0"
+    version !== "1.1.0" &&
+    version !== "1.2.0"
   ) {
     throw new Error(`Unsupported schema: ${record.schemaVersion}`);
   }
   let migrated: ProjectRecord =
     version === "1.0.0" ? { ...record, schemaVersion: "1.1.0" } : record;
   if (migrated.schemaVersion === "1.1.0") {
+    migrated = { ...migrated, schemaVersion: "1.2.0" };
+  }
+  if (migrated.schemaVersion === "1.2.0") {
     migrated = { ...migrated, schemaVersion: SCHEMA };
   }
   return {
@@ -86,6 +100,9 @@ export function deserializeProject(record: ProjectRecord): ProjectRecord {
     mapView: { ...DEFAULT_MAP_VIEW, ...migrated.mapView },
     layers: migrated.layers.map(normalizeLayerCrsMetadata),
     processingJobSummaries: migrated.processingJobSummaries ?? [],
+    cadLayerSnapshots: migrated.cadLayerSnapshots ?? [],
+    printLayouts: migrated.printLayouts ?? [],
+    cogoJobSummaries: migrated.cogoJobSummaries ?? [],
   };
 }
 

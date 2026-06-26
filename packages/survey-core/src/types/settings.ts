@@ -27,6 +27,17 @@ export interface ProjectSettings {
   autoSaveIntervalMs: number;
   developerMode: boolean;
   workerPoolSize: number;
+  /** Phase 4: snap configuration persisted per project */
+  snapConfig?: {
+    enabled: boolean;
+    toleranceM: number;
+    modes: string[];
+    gridSpacingM?: number;
+    angleIncrement?: number;
+    showGuides: boolean;
+  };
+  defaultPrintDpi?: number;
+  measurementPersist?: boolean;
 }
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {
@@ -55,4 +66,6 @@ export const DEFAULT_PROJECT_SETTINGS: ProjectSettings = {
   autoSaveIntervalMs: 30_000,
   developerMode: false,
   workerPoolSize: 2,
+  defaultPrintDpi: 300,
+  measurementPersist: false,
 };

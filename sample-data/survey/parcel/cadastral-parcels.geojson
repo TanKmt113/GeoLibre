@@ -1,0 +1,37 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "parcelId": "LOT-001", "area_m2": 10000 },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [500000, 1200000],
+            [500100, 1200000],
+            [500100, 1200100],
+            [500000, 1200100],
+            [500000, 1200000]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "parcelId": "LOT-002", "area_m2": 10000 },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [500100, 1200000],
+            [500200, 1200000],
+            [500200, 1200100],
+            [500100, 1200100],
+            [500100, 1200000]
+          ]
+        ]
+      }
+    }
+  ]
+}

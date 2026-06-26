@@ -13,6 +13,7 @@ import { createGeometryStack } from "@survey/geometry";
 import { createValidationStack } from "@survey/validate";
 import { createDuckdbStack, ensureLayerDuckdbTable } from "@survey/duckdb";
 import { createExportStack } from "@survey/export";
+import { createCadStack } from "@survey/cad";
 import type { ExportFormat } from "@survey/export";
 import {
   createBuiltinImporters,
@@ -50,6 +51,7 @@ export interface SurveyServices {
   geometry: ReturnType<typeof createGeometryStack>["engine"];
   validation: ReturnType<typeof createValidationStack>["engine"];
   export: ReturnType<typeof createExportStack>["engine"];
+  cad: ReturnType<typeof createCadStack>["engine"];
 }
 
 const ServicesContext = createContext<SurveyServices | null>(null);
@@ -81,16 +83,53 @@ export function Providers({ children }: { children: ReactNode }) {
     workers.register("geometry", PROCESSING_WORKER_URLS.geometry);
     workers.register("export", PROCESSING_WORKER_URLS.export);
     workers.register("validate", PROCESSING_WORKER_URLS.validate);
+    workers.register("cad", PROCESSING_WORKER_URLS.cad);
+    workers.register("cogo", PROCESSING_WORKER_URLS.cogo);
+    workers.register("topology", PROCESSING_WORKER_URLS.topology);
 
-    for (const type of ["coordinate", "cad", "lidar", "raster"] as const) {
+    for (const type of ["coordinate", "lidar", "raster"] as const) {
       workers.register(type, STUB_WORKER);
     }
+
+    engineRegistry.setCogo({
+      run: async () => {
+        throw new Error("CogoEngine pending US3");
+      },
+      validate: async () => ({ valid: false, errors: [] }),
+    });
+    engineRegistry.setTopology({
+      run: async () => {
+        throw new Error("TopologyEngine pending US6");
+      },
+    });
+    engineRegistry.setSnap({
+      hitTest: async () => null,
+      rebuildIndex: async () => {},
+    });
 
     const duckdb = createDuckdbStack(workers, bus);
     engineRegistry.setDuckdb(duckdb.db);
 
     const coords = createCoordsStack(workers, bus);
     engineRegistry.setCoords(coords.engine);
+
+    const cad = createCadStack(workers, bus, {
+      commands,
+      databaseManager: duckdb.db,
+      crsDetector: coords.detector,
+      transformer: coords.transformer,
+    });
+    engineRegistry.setCad({
+      importDxf: (buffer, opts) =>
+        cad.engine.importDxf(buffer, {
+          fileName: "drawing.dxf",
+          ...(opts ?? {}),
+        }),
+      exportDxf: async () => {
+        throw new Error("CadEngine: DXF export pending US2");
+      },
+      probeDxf: (buffer) => cad.engine.probeDxf(buffer),
+    });
 
     const geometryStack = createGeometryStack(workers, bus);
     engineRegistry.setGeometry(geometryStack.engine);
@@ -174,6 +213,7 @@ export function Providers({ children }: { children: ReactNode }) {
       geometry: geometryStack.engine,
       validation: validationStack.engine,
       export: exportStack.engine,
+      cad: cad.engine,
     };
   }, []);
 

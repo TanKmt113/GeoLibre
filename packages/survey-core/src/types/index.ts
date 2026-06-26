@@ -62,7 +62,7 @@ export type LayerNode =
   | LayerGroupNode
   | (LayerNodeBase & { type: Exclude<LayerType, "group" | "folder"> });
 
-export const PROJECT_SCHEMA_VERSION = "1.2.0";
+export const PROJECT_SCHEMA_VERSION = "1.3.0";
 export const STORAGE_PREFIX = "geolibre-survey:v1:";
 
 export const DEFAULT_MAP_VIEW: MapViewState = {
@@ -108,6 +108,8 @@ export type WorkerType =
   | "export"
   | "validate"
   | "cad"
+  | "cogo"
+  | "topology"
   | "lidar"
   | "raster"
   | "import";

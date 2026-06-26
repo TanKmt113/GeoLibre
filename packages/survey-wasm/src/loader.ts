@@ -3,7 +3,9 @@ export type WasmModuleId =
   | "geometry"
   | "cogo"
   | "coordinate"
-  | "duckdb";
+  | "duckdb"
+  | "topology"
+  | "cad";
 
 export type EngineBackend = "js" | "wasm";
 
@@ -67,8 +69,6 @@ export class WasmBridge {
     const m = await this.loader.load(moduleId);
     return m.call("ping", {});
   }
-
-  /** Route coordinate ops to WASM when available, else JS fallback. */
   async createEngineBackend(
     moduleId: WasmModuleId,
   ): Promise<EngineBackend> {

@@ -66,13 +66,28 @@ export type ValidateRequest = {
   crsAssigned?: boolean;
 };
 
+export type CadImportRequest = {
+  kind: "cad-import-dxf";
+  jobId: string;
+  buffer: ArrayBuffer;
+  options?: Record<string, unknown>;
+};
+
+export type CadProbeRequest = {
+  kind: "cad-probe-dxf";
+  jobId: string;
+  buffer: ArrayBuffer;
+};
+
 export type ProcessingRequest =
   | { kind: "cancel"; jobId: string }
   | DuckDBRequest
   | TransformRequest
   | GeometryRequest
   | ExportRequest
-  | ValidateRequest;
+  | ValidateRequest
+  | CadImportRequest
+  | CadProbeRequest;
 
 export interface WorkerPoolConfig {
   maxConcurrent: number;
@@ -90,7 +105,9 @@ export const DEFAULT_POOL_CONFIG: WorkerPoolConfig = {
     validate: 6,
     coordinate: 7,
     cad: 8,
-    lidar: 9,
-    raster: 10,
+    cogo: 9,
+    topology: 10,
+    lidar: 11,
+    raster: 12,
   },
 };

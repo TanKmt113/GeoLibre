@@ -36,6 +36,17 @@ export default defineConfig({
       "@survey/export": path.resolve(__dirname, "../../packages/survey-export/src/index.ts"),
       "@survey/validate": path.resolve(__dirname, "../../packages/survey-validate/src/index.ts"),
       "@survey/validate/rules": path.resolve(__dirname, "../../packages/survey-validate/src/rules/index.ts"),
+      "@survey/cad/dxf-pipeline": path.resolve(
+        __dirname,
+        "../../packages/survey-cad/src/dxf-pipeline.ts",
+      ),
+      "@survey/cad": path.resolve(__dirname, "../../packages/survey-cad/src/index.ts"),
+      "@survey/cogo": path.resolve(__dirname, "../../packages/survey-cogo/src/index.ts"),
+      "@survey/topology": path.resolve(__dirname, "../../packages/survey-topology/src/index.ts"),
+      "@survey/snap": path.resolve(__dirname, "../../packages/survey-snap/src/index.ts"),
+      "@survey/parcel": path.resolve(__dirname, "../../packages/survey-parcel/src/index.ts"),
+      "@survey/print": path.resolve(__dirname, "../../packages/survey-print/src/index.ts"),
+      "@survey/reports": path.resolve(__dirname, "../../packages/survey-reports/src/index.ts"),
     },
   },
   server: {

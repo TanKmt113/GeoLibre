@@ -171,5 +171,13 @@
   "devtools.tables": "Bảng",
   "devtools.layers": "Lớp",
   "devtools.featureStores": "kho đối tượng",
-  "devtools.projectionSearch": "Tìm phép chiếu…"
+  "devtools.projectionSearch": "Tìm phép chiếu…",
+  "cad.import.menu": "DXF",
+  "cad.import.title": "Nhập DXF",
+  "cad.import.confirm": "Nhập",
+  "cad.import.expandBlocks": "Mở rộng block chèn",
+  "cad.import.noFile": "Chưa chọn tệp",
+  "cad.import.invalidExtension": "Chọn tệp .dxf",
+  "cad.import.success": "Đã nhập DXF",
+  "cad.import.failed": "Nhập DXF thất bại"
 }

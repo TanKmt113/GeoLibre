@@ -171,5 +171,13 @@
   "devtools.tables": "Tables",
   "devtools.layers": "Layers",
   "devtools.featureStores": "feature stores",
-  "devtools.projectionSearch": "Search projections…"
+  "devtools.projectionSearch": "Search projections…",
+  "cad.import.menu": "DXF",
+  "cad.import.title": "Import DXF",
+  "cad.import.confirm": "Import",
+  "cad.import.expandBlocks": "Expand block inserts",
+  "cad.import.noFile": "No file selected",
+  "cad.import.invalidExtension": "Select a .dxf file",
+  "cad.import.success": "DXF imported",
+  "cad.import.failed": "DXF import failed"
 }

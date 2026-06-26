@@ -10,4 +10,10 @@ export type {
   DuckDBRequest,
   WorkerPoolConfig,
 } from "./processing-protocol.js";
+export type { CadWorkerRequest, CadWorkerResponse } from "./cad-protocol.js";
+export type { CogoWorkerRequest, CogoWorkerResponse } from "./cogo-protocol.js";
+export type {
+  TopologyWorkerRequest,
+  TopologyWorkerResponse,
+} from "./topology-protocol.js";
 export { DEFAULT_POOL_CONFIG } from "./processing-protocol.js";

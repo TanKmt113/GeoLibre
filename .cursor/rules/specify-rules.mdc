@@ -5,13 +5,13 @@ alwaysApply: true
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan:
-`specs/003-geospatial-processing-engine/plan.md`
+`specs/004-cad-cogo-survey/plan.md`
 
 Quick reference:
 - **App**: `apps/geolibre-survey`
-- **Packages**: `@survey/core`, `@survey/ui`, `@survey/map`, `@survey/workers`, `@survey/wasm`, `@survey/plugins`, `@survey/import`, `@survey/duckdb`, `@survey/coords`, `@survey/geometry`, `@survey/spatial`, `@survey/export` (new Phase 3)
-- **Spec**: `specs/003-geospatial-processing-engine/spec.md`
-- **Contracts**: `specs/003-geospatial-processing-engine/contracts/`
-- **Sample data**: `sample-data/survey/`, `sample-data/survey/large/`, `sample-data/survey/vn2000/`, `sample-data/survey/shapefile/`
-- **Branch**: `003-geospatial-processing-engine`
+- **Packages**: `@survey/core`, `@survey/ui`, `@survey/map`, `@survey/workers`, `@survey/wasm`, `@survey/plugins`, `@survey/import`, `@survey/duckdb`, `@survey/coords`, `@survey/geometry`, `@survey/spatial`, `@survey/export`, `@survey/cad`, `@survey/cogo`, `@survey/topology`, `@survey/snap`, `@survey/parcel`, `@survey/print`, `@survey/reports` (new Phase 4)
+- **Spec**: `specs/004-cad-cogo-survey/spec.md`
+- **Contracts**: `specs/004-cad-cogo-survey/contracts/`
+- **Sample data**: `sample-data/survey/cad/`, `sample-data/survey/cogo/`, `sample-data/survey/parcel/`, `sample-data/survey/topology/`
+- **Branch**: `004-cad-cogo-survey`
 <!-- SPECKIT END -->

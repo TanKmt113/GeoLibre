@@ -1,0 +1,15 @@
+{
+  "traverse": {
+    "closureErrorM": 0.0,
+    "adjustedPoints": [
+      { "id": "P1", "easting": 500000.0, "northing": 1200000.0 },
+      { "id": "P2", "easting": 500100.0, "northing": 1200000.0 },
+      { "id": "P3", "easting": 500100.0, "northing": 1200100.0 },
+      { "id": "P4", "easting": 500000.0, "northing": 1200100.0 }
+    ]
+  },
+  "resection": {
+    "station": { "easting": 500100.0, "northing": 1200100.0 },
+    "toleranceM": 0.005
+  }
+}
