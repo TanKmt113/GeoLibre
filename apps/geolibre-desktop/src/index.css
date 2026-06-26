@@ -1,0 +1,2491 @@
+@import "@geolibre/ui/globals.css";
+/* Supplies the custom-color/border-radius theme that @geolibre/ui's globals.css
+   relies on via @apply (background, border, etc.). globals.css is intentionally
+   config-agnostic; the consuming app provides the Tailwind config here. */
+@config "../tailwind.config.js";
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+/* Keep the app chrome out from under mobile system bars and display cutouts.
+   With viewport-fit=cover (see index.html) the webview draws edge-to-edge on
+   Android/iOS, so without this the top toolbar renders under the status bar —
+   where the system intercepts taps, making those menu buttons unclickable. The
+   insets are 0 on desktop/web, so this only affects mobile. */
+#root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+.geoagent-control .geoagent-control-toggle {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}
+
+.geoagent-control .geoagent-control-icon {
+  align-items: center;
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  width: 100%;
+}
+
+.geoagent-control .geoagent-control-icon svg {
+  transform: translateX(1px);
+}
+
+.geoagent-panel input:focus,
+.geoagent-panel select:focus,
+.geoagent-panel textarea:focus,
+.geoagent-panel input:focus-visible,
+.geoagent-panel select:focus-visible,
+.geoagent-panel textarea:focus-visible {
+  border-color: #2f8f85;
+  box-shadow: inset 0 0 0 1px #2f8f85;
+  outline: none;
+}
+
+/* The Earth Engine "Sign in" button is injected between the project grid and
+   the status text inside the (un-padded) details element, so inset it to match
+   the 10px gutter of the surrounding content and space it from the status. */
+.geoagent-panel button.geolibre-ee-sign-in {
+  margin: 0 10px 8px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid #d7dde5;
+  border-radius: 6px;
+  background: #fff;
+  color: #17202a;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.geoagent-panel button.geolibre-ee-sign-in:hover {
+  border-color: #b0bec5;
+  background: #f1f5f9;
+}
+
+.geoagent-panel button.geolibre-ee-sign-in:focus-visible {
+  border-color: #2f8f85;
+  box-shadow: inset 0 0 0 1px #2f8f85;
+  outline: none;
+}
+
+.geoagent-panel button.geolibre-ee-sign-in:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.geo-editor-control .geo-editor-tool-button {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex !important;
+  justify-content: center;
+  line-height: 0;
+  padding: 0;
+}
+
+.geo-editor-control .geo-editor-tool-button svg {
+  display: block;
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.geo-editor-control .geo-editor-tool-button[data-mode="text_marker"] svg {
+  height: 24px;
+  width: 24px;
+}
+
+.geo-editor-control .geo-editor-tool-button[data-mode="text_marker"] svg text {
+  font-size: 18px;
+}
+
+.geolibre-esri-wayback-control,
+.esri-wayback-control-panel {
+  color-scheme: light;
+}
+
+.esri-wayback-control-panel .esri-wayback-range {
+  accent-color: #2b7bb9;
+}
+
+.esri-wayback-control-panel .esri-wayback-input {
+  background-color: #fff !important;
+  color: #111827 !important;
+}
+
+.esri-wayback-control-panel .esri-wayback-input::placeholder {
+  color: #6b7280 !important;
+}
+
+.geolibre-components-control .maplibregl-ctrl-group,
+.geolibre-components-control .maplibregl-ctrl {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}
+
+.geolibre-components-control .maplibre-gl-control-grid-content button {
+  align-items: center;
+  box-sizing: border-box;
+  display: flex !important;
+  justify-content: center;
+  line-height: 0;
+  padding: 0;
+}
+
+.geolibre-components-control .maplibre-gl-control-grid-content button > svg,
+.geolibre-components-control
+  .maplibre-gl-control-grid-content
+  .maplibregl-ctrl-icon {
+  display: block;
+  flex: 0 0 auto;
+  margin: 0 auto;
+}
+
+.geolibre-components-control
+  .maplibre-gl-control-grid-content
+  button
+  > span:not(.maplibregl-ctrl-icon) {
+  align-items: center;
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  margin: 0;
+  width: 100%;
+}
+
+.geolibre-components-control,
+.geolibre-components-control .maplibre-gl-control-grid {
+  overflow: visible;
+}
+
+.geolibre-components-control {
+  padding: 10px !important;
+}
+
+.geolibre-components-control.maplibre-gl-control-grid--collapsed {
+  height: 29px;
+  padding: 0 !important;
+  width: 29px;
+}
+
+.geolibre-components-control.maplibre-gl-control-grid--collapsed
+  .maplibre-gl-control-grid-header,
+.geolibre-components-control.maplibre-gl-control-grid--collapsed
+  .maplibre-gl-control-grid-wrench {
+  height: 29px !important;
+  width: 29px !important;
+}
+
+.geolibre-components-control.maplibre-gl-control-grid--collapsed
+  .maplibre-gl-control-grid-wrench
+  svg {
+  height: 16px;
+  width: 16px;
+}
+
+.geolibre-components-control .maplibre-gl-control-grid-content > * {
+  margin: 4px !important;
+}
+
+.geolibre-components-control .maplibre-gl-control-grid-floating-panel {
+  box-sizing: border-box;
+  max-width: min(340px, calc(100vw - 32px));
+}
+
+.geolibre-components-control
+  .maplibre-gl-control-grid-floating-panel
+  > .maplibregl-ctrl {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+
+.geolibre-components-control
+  .maplibre-gl-control-grid-floating-panel
+  .maplibre-gl-search-input-wrapper {
+  gap: 6px !important;
+  padding-left: 6px !important;
+  padding-right: 6px !important;
+  width: 100% !important;
+}
+
+.geolibre-components-control
+  .maplibre-gl-control-grid-floating-panel
+  > .maplibre-gl-search {
+  display: block !important;
+  justify-content: normal !important;
+}
+
+.maplibregl-ctrl-top-left
+  .geolibre-components-control
+  .maplibre-gl-control-grid-floating-panel,
+.maplibregl-ctrl-bottom-left
+  .geolibre-components-control
+  .maplibre-gl-control-grid-floating-panel {
+  left: 0 !important;
+  max-width: 100% !important;
+  right: auto !important;
+  width: 100% !important;
+}
+
+.maplibregl-ctrl-top-right
+  .geolibre-components-control
+  .maplibre-gl-control-grid-floating-panel,
+.maplibregl-ctrl-bottom-right
+  .geolibre-components-control
+  .maplibre-gl-control-grid-floating-panel {
+  left: auto !important;
+  right: 0 !important;
+}
+
+.geolibre-components-control .maplibre-gl-control-grid-relocated {
+  box-sizing: border-box;
+  max-width: min(340px, calc(100vw - 32px)) !important;
+}
+
+.geolibre-flatgeobuf-control {
+  background-color: hsl(var(--popover)) !important;
+  color: hsl(var(--popover-foreground)) !important;
+  overflow: visible;
+}
+
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-button {
+  display: none !important;
+}
+
+.geolibre-pmtiles-control {
+  background-color: hsl(var(--popover)) !important;
+  color: hsl(var(--popover-foreground)) !important;
+  overflow: visible;
+}
+
+.geolibre-pmtiles-control .maplibre-gl-pmtiles-layer-button {
+  display: none !important;
+}
+
+/* SpinGlobeControl (maplibre-gl-components) renders an inline-styled, light-only
+   panel positioned flush against its toolbar button. Re-theme it to the app
+   popover so it reads in dark mode, and add a small gap so the panel does not
+   touch the control icon. */
+.spin-globe-panel {
+  right: calc(100% + 8px) !important;
+  background: hsl(var(--popover)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.25) !important;
+  color: hsl(var(--popover-foreground)) !important;
+}
+
+/* The control hardcodes color:#000 inline on the title, close button, speed
+   label, and units, so recolor every descendant to the popover foreground. */
+.spin-globe-panel * {
+  color: hsl(var(--popover-foreground)) !important;
+}
+
+/* The Start/Stop toggle is the panel's only direct-child button (the close "×"
+   is nested in the header), so this leaves the close button transparent. */
+.spin-globe-panel > button {
+  background: hsl(var(--secondary)) !important;
+  border-color: hsl(var(--border)) !important;
+}
+
+.spin-globe-panel > button:hover {
+  background: hsl(var(--accent)) !important;
+}
+
+/* The control's toolbar button stays white like the other map controls in both
+   themes, but its icon uses stroke="currentColor"; without a fixed color it
+   inherits the dark-mode text color and goes white-on-white over the white
+   button. Pin it to the same dark color the other control icons use (see
+   .maplibregl-ctrl-layer-control below). */
+.maplibre-gl-spin-globe-control button {
+  color: #1f2a37;
+}
+
+/* The graticule control button: flex-center its inline SVG icon (MapLibre's
+   default `.maplibregl-ctrl-group button { display: block }` would otherwise
+   left-align it), and pin the stroke="currentColor" icon to a fixed dark color
+   so it stays legible on the always-white control button in both themes (same
+   approach as the spin-globe control above). The two-class selector out-ranks
+   MapLibre's single-class rule regardless of stylesheet order. */
+.geolibre-graticule-ctrl .geolibre-graticule-button {
+  align-items: center;
+  color: #1f2a37;
+  display: flex;
+  justify-content: center;
+}
+
+.geolibre-duckdb-control {
+  background-color: transparent !important;
+  box-shadow: none !important;
+  color: hsl(var(--popover-foreground)) !important;
+  height: 0 !important;
+  margin: 0 !important;
+  pointer-events: none;
+}
+
+.geolibre-duckdb-control .duckdb-control-toggle {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.duckdb-control-panel:has(+ .geolibre-duckdb-control),
+.duckdb-control-panel {
+  box-sizing: border-box;
+  max-height: min(620px, calc(100% - 20px));
+  max-width: min(365px, calc(100vw - 32px));
+}
+
+.duckdb-control-panel {
+  background-color: hsl(var(--popover)) !important;
+  border: 1px solid hsl(var(--border));
+  color: hsl(var(--popover-foreground)) !important;
+  left: 10px !important;
+  top: 10px !important;
+}
+
+.duckdb-control-header {
+  background-color: hsl(var(--card)) !important;
+  border-bottom-color: hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.duckdb-control-title,
+.duckdb-control-label,
+.duckdb-control-section-title,
+.duckdb-control-summary-row strong,
+.duckdb-control-properties dd {
+  color: hsl(var(--foreground)) !important;
+}
+
+.duckdb-control-summary-row span,
+.duckdb-control-properties dt,
+.duckdb-control-placeholder {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.duckdb-control-section,
+.duckdb-control-properties th,
+.duckdb-control-properties td {
+  border-color: hsl(var(--border)) !important;
+}
+
+.duckdb-control-input,
+.duckdb-control-file,
+.duckdb-control-textarea {
+  background-color: hsl(var(--background)) !important;
+  border-color: hsl(var(--input)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.duckdb-control-input:focus,
+.duckdb-control-file:focus,
+.duckdb-control-textarea:focus {
+  border-color: hsl(var(--ring)) !important;
+  box-shadow: 0 0 0 1px hsl(var(--ring));
+}
+
+.duckdb-control-button {
+  background-color: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
+}
+
+.duckdb-control-button:hover {
+  background-color: hsl(var(--primary) / 0.9) !important;
+}
+
+.duckdb-control-secondary-button {
+  background-color: hsl(var(--secondary)) !important;
+  color: hsl(var(--secondary-foreground)) !important;
+}
+
+.duckdb-control-secondary-button:hover {
+  background-color: hsl(var(--accent)) !important;
+  color: hsl(var(--accent-foreground)) !important;
+}
+
+.duckdb-control-status {
+  background-color: hsl(var(--accent)) !important;
+  color: hsl(var(--accent-foreground)) !important;
+}
+
+.duckdb-control-error {
+  background-color: hsl(var(--destructive) / 0.12) !important;
+  color: hsl(var(--destructive)) !important;
+}
+
+.duckdb-control-close {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.duckdb-control-close:hover {
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-pmtiles-control .maplibre-gl-pmtiles-layer-panel {
+  background-color: hsl(var(--popover)) !important;
+  border: 1px solid hsl(var(--border));
+  color: hsl(var(--popover-foreground)) !important;
+  max-width: min(340px, calc(100vw - 32px));
+}
+
+.geolibre-pmtiles-control .maplibre-gl-pmtiles-layer-header {
+  background-color: hsl(var(--card)) !important;
+  border-bottom-color: hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-pmtiles-control .maplibre-gl-pmtiles-layer-title,
+.geolibre-pmtiles-control .maplibre-gl-pmtiles-layer-form-group > label {
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-pmtiles-control .maplibre-gl-pmtiles-layer-close {
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-pmtiles-control .maplibre-gl-pmtiles-layer-close:hover {
+  background-color: hsl(var(--accent)) !important;
+  color: hsl(var(--accent-foreground)) !important;
+}
+
+.geolibre-pmtiles-control .maplibre-gl-pmtiles-layer-list {
+  background-color: hsl(var(--card)) !important;
+  border-color: hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-pmtiles-control .maplibre-gl-pmtiles-layer-list-item {
+  border-bottom-color: hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-pmtiles-control .maplibre-gl-pmtiles-layer-list-label,
+.geolibre-pmtiles-control .maplibre-gl-pmtiles-layer-list-header {
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-pmtiles-control .maplibre-gl-pmtiles-layer-badge {
+  background-color: hsl(var(--secondary)) !important;
+  color: hsl(var(--secondary-foreground)) !important;
+}
+
+.geolibre-pmtiles-control
+  .maplibre-gl-pmtiles-layer-form-group
+  > div[style*="background"] {
+  background-color: hsl(var(--background)) !important;
+  border-color: hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-pmtiles-control
+  .maplibre-gl-pmtiles-layer-form-group
+  > div[style*="background"]
+  label,
+.geolibre-pmtiles-control .maplibre-gl-pmtiles-layer-form-group > div span {
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-pmtiles-control
+  .maplibre-gl-pmtiles-layer-form-group
+  > span {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.geolibre-pmtiles-control input[type="checkbox"] {
+  accent-color: hsl(var(--primary));
+}
+
+.geolibre-pmtiles-control .maplibre-gl-pmtiles-layer-input {
+  background-color: hsl(var(--background)) !important;
+  border: 1px solid hsl(var(--input)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-pmtiles-control .maplibre-gl-pmtiles-layer-input::placeholder {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.geolibre-pmtiles-control .maplibre-gl-pmtiles-layer-input:focus {
+  border-color: hsl(var(--ring)) !important;
+  box-shadow: 0 0 0 1px hsl(var(--ring)) !important;
+  outline: none;
+}
+
+.geolibre-pmtiles-control .maplibre-gl-pmtiles-layer-btn {
+  background-color: hsl(var(--card)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-pmtiles-control .maplibre-gl-pmtiles-layer-btn:hover:not(:disabled) {
+  background-color: hsl(var(--accent)) !important;
+  color: hsl(var(--accent-foreground)) !important;
+}
+
+.geolibre-pmtiles-control .maplibre-gl-pmtiles-layer-btn:disabled {
+  color: hsl(var(--muted-foreground)) !important;
+  opacity: 0.65;
+}
+
+.geolibre-pmtiles-control .maplibre-gl-pmtiles-layer-btn--primary {
+  background-color: hsl(var(--primary)) !important;
+  border-color: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
+}
+
+.geolibre-pmtiles-control .maplibre-gl-pmtiles-layer-status--error {
+  color: hsl(var(--destructive)) !important;
+}
+
+.geolibre-zarr-control {
+  background-color: hsl(var(--popover)) !important;
+  color: hsl(var(--popover-foreground)) !important;
+  overflow: visible;
+}
+
+.geolibre-zarr-control .maplibre-gl-zarr-layer-button {
+  display: none !important;
+}
+
+.geolibre-zarr-control .maplibre-gl-zarr-layer-panel {
+  background-color: hsl(var(--popover)) !important;
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
+  color: hsl(var(--popover-foreground)) !important;
+  max-width: min(340px, calc(100vw - 32px));
+}
+
+.geolibre-zarr-control .maplibre-gl-zarr-layer-header {
+  background-color: hsl(var(--card)) !important;
+  border-bottom-color: hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-zarr-control .maplibre-gl-zarr-layer-title,
+.geolibre-zarr-control .maplibre-gl-zarr-layer-form-group > label,
+.geolibre-zarr-control .maplibre-gl-zarr-layer-checkbox-label,
+.geolibre-zarr-control .maplibre-gl-zarr-layer-slider-value,
+.geolibre-zarr-control .maplibre-gl-zarr-layer-list-header,
+.geolibre-zarr-control .maplibre-gl-zarr-layer-list-label {
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-zarr-control .maplibre-gl-zarr-layer-close,
+.geolibre-zarr-control .maplibre-gl-zarr-layer-list-remove {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.geolibre-zarr-control .maplibre-gl-zarr-layer-close:hover,
+.geolibre-zarr-control .maplibre-gl-zarr-layer-list-remove:hover {
+  background-color: hsl(var(--accent)) !important;
+  color: hsl(var(--accent-foreground)) !important;
+}
+
+.geolibre-zarr-control .maplibre-gl-zarr-layer-list {
+  background-color: hsl(var(--card)) !important;
+  border-color: hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-zarr-control .maplibre-gl-zarr-layer-list-item {
+  border-bottom-color: hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-zarr-control .maplibre-gl-zarr-layer-input,
+.geolibre-zarr-control .maplibre-gl-zarr-layer-select {
+  background-color: hsl(var(--background)) !important;
+  border: 1px solid hsl(var(--input)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-zarr-control .maplibre-gl-zarr-layer-select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, hsl(var(--foreground)) 50%),
+    linear-gradient(135deg, hsl(var(--foreground)) 50%, transparent 50%);
+  background-position:
+    calc(100% - 14px) 50%,
+    calc(100% - 9px) 50%;
+  background-repeat: no-repeat;
+  background-size: 5px 5px;
+  color-scheme: light dark;
+  padding-right: 2rem !important;
+}
+
+.geolibre-zarr-control .maplibre-gl-zarr-layer-input::placeholder {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.geolibre-zarr-control .maplibre-gl-zarr-layer-input[type="number"] {
+  min-height: 2rem;
+  padding-right: 0.5rem !important;
+}
+
+.geolibre-zarr-control
+  .maplibre-gl-zarr-layer-input[type="number"]::-webkit-inner-spin-button,
+.geolibre-zarr-control
+  .maplibre-gl-zarr-layer-input[type="number"]::-webkit-outer-spin-button {
+  cursor: pointer;
+  opacity: 1;
+  transform: scale(1.3);
+  transform-origin: center;
+}
+
+.geolibre-zarr-control .maplibre-gl-zarr-layer-input:focus,
+.geolibre-zarr-control .maplibre-gl-zarr-layer-select:focus {
+  border-color: hsl(var(--ring)) !important;
+  box-shadow: 0 0 0 1px hsl(var(--ring)) !important;
+  outline: none;
+}
+
+.geolibre-zarr-control .maplibre-gl-zarr-layer-select option {
+  background-color: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+}
+
+.geolibre-zarr-control .maplibre-gl-zarr-layer-btn {
+  background-color: hsl(var(--card)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-zarr-control .maplibre-gl-zarr-layer-btn:hover:not(:disabled) {
+  background-color: hsl(var(--accent)) !important;
+  color: hsl(var(--accent-foreground)) !important;
+}
+
+.geolibre-zarr-control .maplibre-gl-zarr-layer-btn:disabled {
+  color: hsl(var(--muted-foreground)) !important;
+  opacity: 0.65;
+}
+
+.geolibre-zarr-control .maplibre-gl-zarr-layer-btn--primary {
+  background-color: hsl(var(--primary)) !important;
+  border-color: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
+}
+
+.geolibre-zarr-control .maplibre-gl-zarr-layer-status--error {
+  color: hsl(var(--destructive)) !important;
+}
+
+.geolibre-zarr-control .maplibre-gl-zarr-layer-checkbox,
+.geolibre-zarr-control .maplibre-gl-zarr-layer-slider {
+  accent-color: hsl(var(--primary));
+}
+
+.geolibre-search-control {
+  background-color: #fff !important;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
+  color: #333 !important;
+  max-width: min(320px, calc(100vw - 32px));
+  overflow: visible;
+  position: relative;
+  z-index: 3;
+}
+
+.geolibre-search-control .maplibre-gl-search-input-wrapper {
+  background-color: #fff !important;
+  border-bottom: 1px solid #d9d9d9 !important;
+  box-sizing: border-box;
+  width: 100% !important;
+}
+
+.geolibre-search-control .maplibre-gl-search-input {
+  background-color: #fff !important;
+  caret-color: #111;
+  color: #111 !important;
+}
+
+.geolibre-search-control .maplibre-gl-search-input::placeholder {
+  color: #333 !important;
+  opacity: 1;
+}
+
+.geolibre-search-control .maplibre-gl-search-input:focus {
+  outline: none;
+}
+
+.geolibre-search-control .maplibre-gl-search-toggle {
+  background: #fff !important;
+  border-radius: 4px;
+  color: #333 !important;
+  height: 29px !important;
+  opacity: 1;
+  width: 29px !important;
+}
+
+.geolibre-search-control .maplibre-gl-search-toggle svg {
+  height: 16px;
+  width: 16px;
+}
+
+.geolibre-search-control .maplibre-gl-search-toggle:hover {
+  background: #f2f2f2 !important;
+  color: #000 !important;
+  opacity: 1;
+}
+
+.geolibre-search-control .maplibre-gl-search-icon,
+.geolibre-search-control .maplibre-gl-search-clear,
+.geolibre-search-control .maplibre-gl-search-collapse {
+  color: #333 !important;
+  opacity: 1;
+}
+
+.geolibre-search-control .maplibre-gl-search-clear:hover,
+.geolibre-search-control .maplibre-gl-search-collapse:hover {
+  color: #000 !important;
+  opacity: 1;
+}
+
+.geolibre-search-control .maplibre-gl-search-results {
+  background-color: #fff !important;
+  border: 1px solid #d9d9d9;
+  border-top: 0;
+  color: #111 !important;
+  max-width: min(320px, calc(100vw - 32px));
+}
+
+.geolibre-search-control .maplibre-gl-search-result {
+  border-bottom-color: #e5e5e5 !important;
+  color: #111 !important;
+}
+
+.geolibre-search-control .maplibre-gl-search-result:hover {
+  background-color: #f2f2f2 !important;
+  color: #000 !important;
+}
+
+.geolibre-search-control .maplibre-gl-search-result:hover * {
+  color: #000 !important;
+}
+
+.geolibre-search-control .maplibre-gl-search-result-detail {
+  color: #555 !important;
+  opacity: 1;
+}
+
+.geolibre-stac-search-control {
+  background-color: hsl(var(--popover)) !important;
+  color: hsl(var(--popover-foreground)) !important;
+  overflow: visible;
+  position: relative;
+  z-index: 3;
+}
+
+.maplibregl-control-container {
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+  z-index: 2;
+}
+
+#deckgl-overlay {
+  z-index: 1;
+}
+
+/*
+ * The Effects plugin (the default starfield) raises the map canvas to
+ * `z-index: 4` and bumps `.maplibregl-control-container` to 5 so normal map
+ * controls keep painting above the canvas. The Time Slider dock relocates
+ * itself out of the control container into its own reserve-space layout
+ * wrapper, so it keeps the upstream library's `z-index: 2` and its
+ * upward-floating "Add data" popover is drawn under the z-4 canvas (the panel
+ * ends up "behind the map"). Lift the dock above the effects canvas so the
+ * popover renders on top. Harmless when effects are off and the canvas sits at
+ * its default auto z-index. See GeoLibre issue #570.
+ */
+.maplibregl-time-slider-dock,
+.maplibregl-time-slider-dock.ts-docked {
+  z-index: 6;
+}
+
+/*
+ * The Layer Swipe comparison map paints its clipped half at `z-index: 5`
+ * (raised in maplibre-gl-swipe 0.9.1 so it sits above the Effects plugin's z-4
+ * map canvas). That ties with the control container, which the Effects plugin
+ * also pins to `z-index: 5` inline, so the comparison map ends up covering the
+ * top-right controls. Lift the controls above the comparison map. The
+ * `!important` is needed to beat the Effects plugin's inline z-index.
+ */
+.maplibregl-control-container {
+  z-index: 7 !important;
+}
+
+/*
+ * Annotation tools control. Built as a plain `.maplibregl-ctrl-group`, so it
+ * inherits MapLibre's default control chrome; these rules map it onto the app's
+ * design tokens (so it tracks the in-app `.dark` toggle) and style the tool
+ * buttons, the active-tool highlight, and the inline color/width inputs.
+ */
+.geolibre-annotations-control {
+  background-color: hsl(var(--background)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: 4px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* `display: flex !important` overrides MapLibre's `.maplibregl-ctrl button`
+ * (which is `display: block`), so the icon centers in the 29px cell instead of
+ * sitting at the top-left. */
+.geolibre-annotations-control button {
+  align-items: center;
+  background: transparent;
+  border: none;
+  color: hsl(var(--foreground));
+  cursor: pointer;
+  display: flex !important;
+  height: 29px;
+  justify-content: center;
+  padding: 0;
+  width: 29px;
+}
+
+.geolibre-annotations-control button > svg {
+  display: block;
+  flex: 0 0 auto;
+  margin: 0 auto;
+}
+
+.geolibre-annotations-control button:not(.is-active):hover {
+  background-color: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+}
+
+.geolibre-annotations-control button.is-active {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+
+/* Separators between the icon buttons, tinted for the active theme. */
+.geolibre-annotations-control button + button,
+.geolibre-annotations-control .geolibre-annotations-width,
+.geolibre-annotations-control .geolibre-annotations-color {
+  border-top: 1px solid hsl(var(--border));
+}
+
+.geolibre-annotations-control .geolibre-annotations-color {
+  /* `border: none` removes the browser's <input> chrome but, at equal
+   * specificity, also cancels the separator rule above, so re-apply the
+   * top divider explicitly. */
+  border: none;
+  border-top: 1px solid hsl(var(--border));
+  cursor: pointer;
+  height: 24px;
+  margin: 2px auto;
+  padding: 0;
+  width: 24px;
+}
+
+
+.geolibre-annotation-text-input {
+  background-color: hsl(var(--background));
+  border: 1px solid hsl(var(--primary));
+  border-radius: 4px;
+  color: hsl(var(--foreground));
+  font-size: 13px;
+  outline: none;
+  padding: 2px 6px;
+  transform: translate(-2px, -2px);
+}
+
+/*
+ * The Measure, Bookmark and View State controls theme themselves purely via
+ * `@media (prefers-color-scheme)`, so they follow the OS preference instead of
+ * GeoLibre's in-app light/dark toggle (the `.dark` class on <html>). When the
+ * two disagree — e.g. the app is in light mode on an OS set to dark — the panel
+ * background is forced light by our backgroundColor option while the icons,
+ * borders and secondary text stay dark-themed (light gray on white), which
+ * reads as poor contrast. Remap each control's theme variables onto the app's
+ * design tokens, which already switch with the `.dark` class, so the controls
+ * track the in-app theme in both directions regardless of the OS setting.
+ * index.css is imported after the component stylesheet, so these same-specificity
+ * rules win the cascade over the component's media-query defaults.
+ */
+.geolibre-measure-control {
+  --ms-panel-bg: hsl(var(--popover));
+  --ms-text: hsl(var(--popover-foreground));
+  --ms-strong-text: hsl(var(--foreground));
+  --ms-muted: hsl(var(--muted-foreground));
+  --ms-subtle: hsl(var(--muted-foreground));
+  --ms-border: hsl(var(--border));
+  --ms-input-bg: hsl(var(--background));
+  --ms-input-text: hsl(var(--foreground));
+  --ms-hover-bg: hsl(var(--accent));
+  --ms-subtle-bg: hsl(var(--muted));
+  --ms-button-bg: hsl(var(--background));
+  --ms-button-text: hsl(var(--foreground));
+  --ms-chip-bg: hsl(var(--muted));
+  --ms-chip-text: hsl(var(--muted-foreground));
+  --ms-secondary-border: hsl(var(--border));
+}
+
+.geolibre-bookmark-control {
+  --bm-panel-bg: hsl(var(--popover));
+  --bm-text: hsl(var(--popover-foreground));
+  --bm-muted: hsl(var(--muted-foreground));
+  --bm-subtle: hsl(var(--muted-foreground));
+  --bm-border: hsl(var(--border));
+  --bm-input-bg: hsl(var(--background));
+  --bm-input-text: hsl(var(--foreground));
+  --bm-placeholder: hsl(var(--muted-foreground));
+  --bm-hover-bg: hsl(var(--accent));
+  --bm-chip-hover-bg: hsl(var(--accent));
+  --bm-button-bg: hsl(var(--background));
+  --bm-button-text: hsl(var(--foreground));
+  --bm-item-active-bg: hsl(var(--accent));
+  --bm-secondary-text: hsl(var(--muted-foreground));
+  --bm-secondary-border: hsl(var(--border));
+}
+
+.geolibre-view-state-control {
+  --vs-surface-bg: hsl(var(--popover));
+  --vs-panel-bg: hsl(var(--popover));
+  --vs-text: hsl(var(--popover-foreground));
+  --vs-heading: hsl(var(--foreground));
+  --vs-label: hsl(var(--muted-foreground));
+  --vs-muted: hsl(var(--muted-foreground));
+  --vs-border: hsl(var(--border));
+  --vs-row-hover: hsl(var(--accent));
+  --vs-code-bg: hsl(var(--muted));
+  --vs-chip-bg: hsl(var(--muted));
+  --vs-chip-hover-bg: hsl(var(--accent));
+}
+
+/* Make the minimap toggle and collapse buttons follow the in-app theme. The
+   upstream control defaults to prefers-color-scheme, which can disagree with
+   GeoLibre's class-based theme (e.g. the collapse icon staying dark in dark
+   mode). */
+.geolibre-minimap-control {
+  --mm-button-bg: hsl(var(--popover));
+  --mm-button-hover-bg: hsl(var(--accent));
+  --mm-button-text: hsl(var(--popover-foreground));
+  --mm-button-ring: hsl(var(--border));
+}
+
+.geolibre-stac-search-control .maplibre-gl-stac-search-button {
+  display: none !important;
+}
+
+.geolibre-stac-search-control .maplibre-gl-stac-search-panel {
+  background-color: hsl(var(--popover)) !important;
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
+  color: hsl(var(--popover-foreground)) !important;
+  max-width: min(365px, calc(100vw - 32px));
+}
+
+.geolibre-stac-search-control .maplibre-gl-stac-search-header {
+  background-color: hsl(var(--card)) !important;
+  border-bottom-color: hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-stac-search-control .maplibre-gl-stac-search-title,
+.geolibre-stac-search-control .maplibre-gl-stac-search-form-group > label,
+.geolibre-stac-search-control .maplibre-gl-stac-search-hint,
+.geolibre-stac-search-control .maplibre-gl-stac-search-list-header,
+.geolibre-stac-search-control .maplibre-gl-stac-search-list-label,
+.geolibre-stac-search-control .maplibre-gl-stac-search-rgb-label {
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-stac-search-control .maplibre-gl-stac-search-close,
+.geolibre-stac-search-control .maplibre-gl-stac-search-list-remove {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.geolibre-stac-search-control .maplibre-gl-stac-search-close:hover,
+.geolibre-stac-search-control .maplibre-gl-stac-search-list-remove:hover {
+  background-color: hsl(var(--accent)) !important;
+  color: hsl(var(--accent-foreground)) !important;
+}
+
+.geolibre-stac-search-control .maplibre-gl-stac-search-input,
+.geolibre-stac-search-control .maplibre-gl-stac-search-select {
+  background-color: hsl(var(--background)) !important;
+  border: 1px solid hsl(var(--input)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-stac-search-control .maplibre-gl-stac-search-input::placeholder {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.geolibre-stac-search-control .maplibre-gl-stac-search-input:focus,
+.geolibre-stac-search-control .maplibre-gl-stac-search-select:focus {
+  border-color: hsl(var(--ring)) !important;
+  box-shadow: 0 0 0 1px hsl(var(--ring)) !important;
+  outline: none;
+}
+
+.geolibre-stac-search-control .maplibre-gl-stac-search-select option {
+  background-color: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+}
+
+.geolibre-stac-search-control .maplibre-gl-stac-search-btn,
+.geolibre-stac-search-control .maplibre-gl-stac-search-btn-clear,
+.geolibre-stac-search-control .maplibre-gl-stac-search-btn-clear-footprints {
+  background-color: hsl(var(--card)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-stac-search-control
+  .maplibre-gl-stac-search-btn:hover:not(:disabled),
+.geolibre-stac-search-control .maplibre-gl-stac-search-btn-clear:hover,
+.geolibre-stac-search-control
+  .maplibre-gl-stac-search-btn-clear-footprints:hover {
+  background-color: hsl(var(--accent)) !important;
+  color: hsl(var(--accent-foreground)) !important;
+}
+
+.geolibre-stac-search-control .maplibre-gl-stac-search-btn:disabled {
+  color: hsl(var(--muted-foreground)) !important;
+  opacity: 0.65;
+}
+
+.geolibre-stac-search-control .maplibre-gl-stac-search-btn--primary,
+.geolibre-stac-search-control
+  .maplibre-gl-stac-search-btn--toggle.active {
+  background-color: hsl(var(--primary)) !important;
+  border-color: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
+}
+
+.geolibre-stac-search-control .maplibre-gl-stac-search-list {
+  background-color: hsl(var(--card)) !important;
+  border-color: hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-stac-search-control .maplibre-gl-stac-search-list-item {
+  background-color: hsl(var(--background)) !important;
+  border-bottom-color: hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-stac-search-control .maplibre-gl-stac-search-list-item:hover {
+  background-color: hsl(var(--accent)) !important;
+  color: hsl(var(--accent-foreground)) !important;
+}
+
+.geolibre-stac-search-control
+  .maplibre-gl-stac-search-list-item:hover
+  .maplibre-gl-stac-search-list-label {
+  color: hsl(var(--accent-foreground)) !important;
+}
+
+.geolibre-stac-search-control
+  .maplibre-gl-stac-search-list-item:hover
+  .maplibre-gl-stac-search-list-remove {
+  color: hsl(var(--accent-foreground)) !important;
+}
+
+.geolibre-stac-search-control .maplibre-gl-stac-search-status--error {
+  color: hsl(var(--destructive)) !important;
+}
+
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-panel {
+  background-color: hsl(var(--popover)) !important;
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
+  color: hsl(var(--popover-foreground)) !important;
+}
+
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-header {
+  border-bottom-color: hsl(var(--border)) !important;
+}
+
+/* The FlatGeobuf form has the most fields of any Add Data panel; tighten its
+   vertical rhythm so it fits the panel (the Add Layer button stays visible)
+   instead of overflowing into a scrollbar on common window heights. */
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-form-group {
+  margin-bottom: 6px;
+}
+
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-form-group > label {
+  margin-bottom: 2px;
+}
+
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-input-mode,
+.geolibre-flatgeobuf-control .maplibre-gl-sample-dropdown {
+  margin-bottom: 6px;
+}
+
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-buttons {
+  margin-top: 8px;
+}
+
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-title,
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-form-group label,
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-checkbox-label,
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-slider-value,
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-list-header,
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-list-label {
+  color: hsl(var(--popover-foreground)) !important;
+}
+
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-close,
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-list-remove {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-close:hover,
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-list-remove:hover {
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-input,
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-select,
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-textarea,
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-minzoom-input {
+  background-color: hsl(var(--background)) !important;
+  border: 1px solid hsl(var(--input)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-input::placeholder,
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-textarea::placeholder {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-input:focus,
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-select:focus,
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-textarea:focus,
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-minzoom-input:focus {
+  border-color: hsl(var(--ring)) !important;
+  box-shadow: 0 0 0 1px hsl(var(--ring));
+  outline: none;
+}
+
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-select option {
+  background-color: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+}
+
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-format-hint {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-mode-btn {
+  background-color: hsl(var(--secondary)) !important;
+  border-color: hsl(var(--border)) !important;
+  color: hsl(var(--secondary-foreground)) !important;
+}
+
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-mode-btn--active,
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-btn--primary {
+  background-color: hsl(var(--primary)) !important;
+  border-color: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
+}
+
+.geolibre-flatgeobuf-control .maplibre-gl-add-vector-slider {
+  accent-color: hsl(var(--primary));
+}
+
+.maplibregl-ctrl-top-left
+  .geolibre-components-control
+  .maplibre-gl-control-grid-relocated,
+.maplibregl-ctrl-bottom-left
+  .geolibre-components-control
+  .maplibre-gl-control-grid-relocated {
+  max-width: 100% !important;
+  width: 100% !important;
+}
+
+.maplibregl-ctrl-top-left
+  .geolibre-components-control
+  .left[class*="panel"],
+.maplibregl-ctrl-top-left
+  .geolibre-components-control
+  .right[class*="panel"],
+.maplibregl-ctrl-bottom-left
+  .geolibre-components-control
+  .left[class*="panel"],
+.maplibregl-ctrl-bottom-left
+  .geolibre-components-control
+  .right[class*="panel"] {
+  left: 0 !important;
+  right: auto !important;
+}
+
+.maplibregl-ctrl-top-right
+  .geolibre-components-control
+  .left[class*="panel"],
+.maplibregl-ctrl-top-right
+  .geolibre-components-control
+  .right[class*="panel"],
+.maplibregl-ctrl-bottom-right
+  .geolibre-components-control
+  .left[class*="panel"],
+.maplibregl-ctrl-bottom-right
+  .geolibre-components-control
+  .right[class*="panel"] {
+  left: auto !important;
+  right: 0 !important;
+}
+
+.geolibre-components-control input:not([type="checkbox"]):not([type="radio"]):not(
+    [type="range"]
+  ),
+.geolibre-components-control select,
+.geolibre-components-control textarea {
+  background-color: #fff !important;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  box-sizing: border-box;
+  color: #111827 !important;
+  color-scheme: light;
+}
+
+.geolibre-components-control input::placeholder,
+.geolibre-components-control textarea::placeholder {
+  color: #6b7280 !important;
+}
+
+.geolibre-components-control select option {
+  background-color: #fff;
+  color: #111827;
+}
+
+.geolibre-colorbar-control,
+.geolibre-legend-control,
+.geolibre-html-control {
+  --maplibre-gl-gui-border-color: hsl(var(--border));
+  --maplibre-gl-gui-focus-color: hsl(var(--ring));
+  --maplibre-gl-gui-hover-background: hsl(var(--secondary));
+  --maplibre-gl-gui-input-background: hsl(var(--background));
+  --maplibre-gl-gui-input-color: hsl(var(--foreground));
+  --maplibre-gl-gui-muted-color: hsl(var(--muted-foreground));
+  --maplibre-gl-gui-placeholder-color: hsl(var(--muted-foreground));
+  color: hsl(var(--popover-foreground)) !important;
+}
+
+.dark .geolibre-colorbar-control,
+.dark .geolibre-legend-control,
+.dark .geolibre-html-control,
+.dark .geolibre-colorbar-control .colorbar-gui-input,
+.dark .geolibre-colorbar-control .colorbar-gui-select,
+.dark .geolibre-colorbar-control .colorbar-gui-textarea,
+.dark .geolibre-legend-control .legend-gui-input,
+.dark .geolibre-legend-control .legend-gui-select,
+.dark .geolibre-legend-control .legend-gui-textarea,
+.dark .geolibre-html-control .html-gui-input,
+.dark .geolibre-html-control .html-gui-select,
+.dark .geolibre-html-control .html-gui-textarea {
+  color-scheme: dark;
+}
+
+/* The graticule settings panel is plain DOM (the plugin contract), so its native
+   select/number inputs would otherwise render with the browser's default light
+   chrome -- a white dropdown with invisible text on the dark panel. `color-scheme`
+   alone is unreliable across webviews, so set the background/text/border
+   explicitly from the design tokens (which switch with `.dark`), and theme the
+   `<option>` popup too. `color-scheme` still covers the native spinner/color/
+   checkbox chrome. */
+.geolibre-graticule-panel select,
+.geolibre-graticule-panel input[type="number"] {
+  background: hsl(var(--background));
+  border: 1px solid hsl(var(--border));
+  border-radius: 4px;
+  color: hsl(var(--foreground));
+  padding: 2px 4px;
+}
+
+.geolibre-graticule-panel select option {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+.dark .geolibre-graticule-panel select,
+.dark .geolibre-graticule-panel input {
+  color-scheme: dark;
+}
+
+.geolibre-colorbar-control .colorbar-gui-input,
+.geolibre-colorbar-control .colorbar-gui-select,
+.geolibre-colorbar-control .colorbar-gui-textarea,
+.geolibre-legend-control .legend-gui-input,
+.geolibre-legend-control .legend-gui-select,
+.geolibre-legend-control .legend-gui-textarea,
+.geolibre-html-control .html-gui-input,
+.geolibre-html-control .html-gui-select,
+.geolibre-html-control .html-gui-textarea {
+  background: var(--maplibre-gl-gui-input-background) !important;
+  border-color: var(--maplibre-gl-gui-border-color) !important;
+  color: var(--maplibre-gl-gui-input-color) !important;
+}
+
+.geolibre-colorbar-control .colorbar-gui-input::placeholder,
+.geolibre-colorbar-control .colorbar-gui-textarea::placeholder,
+.geolibre-legend-control .legend-gui-input::placeholder,
+.geolibre-legend-control .legend-gui-textarea::placeholder,
+.geolibre-html-control .html-gui-input::placeholder,
+.geolibre-html-control .html-gui-textarea::placeholder {
+  color: var(--maplibre-gl-gui-placeholder-color) !important;
+}
+
+.geolibre-colorbar-control .colorbar-gui-select option,
+.geolibre-legend-control .legend-gui-select option,
+.geolibre-html-control .html-gui-select option {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+.geolibre-components-control input[type="radio"] {
+  appearance: none;
+  background-color: #fff;
+  border: 2px solid #6b7280;
+  border-radius: 50%;
+  color-scheme: light;
+  display: inline-grid;
+  flex: 0 0 auto;
+  height: 14px;
+  margin: 0;
+  opacity: 1;
+  place-content: center;
+  width: 14px;
+}
+
+.geolibre-components-control input[type="radio"]::before {
+  background-color: #0f766e;
+  border-radius: 50%;
+  content: "";
+  height: 6px;
+  transform: scale(0);
+  width: 6px;
+}
+
+.geolibre-components-control input[type="radio"]:checked {
+  border-color: #0f766e;
+}
+
+.geolibre-components-control input[type="radio"]:checked::before {
+  transform: scale(1);
+}
+
+.geolibre-components-control input[type="radio"]:focus-visible {
+  box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.2);
+  outline: none;
+}
+
+.geolibre-components-control
+  .maplibre-gl-control-grid-header
+  input[type="number"] {
+  color-scheme: light;
+  font-size: 12px;
+  height: 22px;
+  line-height: 22px;
+  padding: 1px 0 1px 4px !important;
+  width: 44px !important;
+}
+
+.geolibre-components-control
+  .maplibre-gl-control-grid-header
+  input[type="number"]::-webkit-inner-spin-button,
+.geolibre-components-control
+  .maplibre-gl-control-grid-header
+  input[type="number"]::-webkit-outer-spin-button {
+  height: 20px;
+  margin: 0;
+  opacity: 1;
+  width: 18px;
+}
+
+.geolibre-components-control
+  .maplibre-gl-splat-panel
+  input[type="number"] {
+  font-size: 12px !important;
+  height: 32px;
+  line-height: 32px;
+  padding-bottom: 4px !important;
+  padding-right: 4px !important;
+  padding-top: 4px !important;
+}
+
+.geolibre-components-control
+  .maplibre-gl-splat-panel
+  input[type="number"]::-webkit-inner-spin-button,
+.geolibre-components-control
+  .maplibre-gl-splat-panel
+  input[type="number"]::-webkit-outer-spin-button {
+  height: 28px;
+  margin: 0;
+  opacity: 1;
+  width: 18px;
+}
+
+.geolibre-components-control .maplibre-gl-splat-panel > button {
+  align-items: center !important;
+  display: flex !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  min-height: 30px;
+}
+
+/*
+ * Enlarge the native number-input spinner arrows inside dialogs (e.g. the
+ * Raster/Conversion tool dialogs). The default WebKit stepper is tiny and only
+ * visible on hover; make it always visible and comfortably clickable. Scoped to
+ * [role="dialog"] so the carefully sized map-control inputs above are untouched.
+ */
+[role="dialog"] input[type="number"]::-webkit-inner-spin-button,
+[role="dialog"] input[type="number"]::-webkit-outer-spin-button {
+  opacity: 1;
+  height: 1.9rem;
+  width: 1.15rem;
+  margin-left: 0.35rem;
+  cursor: pointer;
+}
+
+.geolibre-splatting-control .maplibre-gl-splat-panel {
+  background: hsl(var(--popover)) !important;
+  border: 1px solid hsl(var(--border));
+  border-radius: 6px;
+  box-shadow:
+    0 10px 15px -3px rgb(0 0 0 / 0.18),
+    0 4px 6px -4px rgb(0 0 0 / 0.18);
+  color: hsl(var(--popover-foreground)) !important;
+}
+
+.geolibre-splatting-control .maplibre-gl-splat-panel input {
+  background: hsl(var(--background)) !important;
+  border-color: hsl(var(--input)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-splatting-control .maplibre-gl-splat-panel input::placeholder {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.geolibre-splatting-control .maplibre-gl-splat-panel label,
+.geolibre-splatting-control .maplibre-gl-splat-panel > div > span,
+.geolibre-splatting-control .maplibre-gl-splat-panel > div > div:first-child {
+  color: hsl(var(--popover-foreground)) !important;
+}
+
+.geolibre-splatting-control .maplibre-gl-splat-panel > div:first-child {
+  border-bottom-color: hsl(var(--border)) !important;
+}
+
+.geolibre-splatting-control .maplibre-gl-splat-panel > div:first-child button {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.geolibre-splatting-control
+  .maplibre-gl-splat-panel
+  > div:first-child
+  button:hover {
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-splatting-control .maplibre-gl-splat-panel > button {
+  background: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
+}
+
+.geolibre-splatting-control
+  .maplibre-gl-splat-panel
+  div[style*="background: #f8f8f8"],
+.geolibre-splatting-control
+  .maplibre-gl-splat-panel
+  div[style*="background: rgb(248, 248, 248)"] {
+  background: hsl(var(--secondary)) !important;
+  border: 1px solid hsl(var(--border));
+}
+
+.geolibre-splatting-control
+  .maplibre-gl-splat-panel
+  div[style*="background: #f8f8f8"]
+  span,
+.geolibre-splatting-control
+  .maplibre-gl-splat-panel
+  div[style*="background: rgb(248, 248, 248)"]
+  span {
+  color: hsl(var(--secondary-foreground)) !important;
+}
+
+.geolibre-splatting-control .maplibre-gl-splat-panel > button {
+  align-items: center !important;
+  display: flex !important;
+  justify-content: center !important;
+  line-height: 1 !important;
+  min-height: 30px;
+}
+
+.geolibre-3d-tiles-control {
+  background: hsl(var(--popover)) !important;
+  color: hsl(var(--popover-foreground)) !important;
+}
+
+.geolibre-3d-tiles-control .three-d-tiles-control-toggle {
+  color: hsl(var(--popover-foreground)) !important;
+}
+
+.geolibre-3d-tiles-control .three-d-tiles-control-toggle:hover {
+  background-color: hsl(var(--accent)) !important;
+}
+
+.geolibre-3d-tiles-panel {
+  --geolibre-3d-tiles-status-success: #0f9f6e;
+  background: hsl(var(--popover)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  box-shadow:
+    0 10px 15px -3px rgb(0 0 0 / 0.18),
+    0 4px 6px -4px rgb(0 0 0 / 0.18) !important;
+  color: hsl(var(--popover-foreground)) !important;
+  /* Follow the in-app theme, not the OS: `light dark` let native controls
+     (e.g. the number-input spinner) render dark when the OS is dark even though
+     the app is light. */
+  color-scheme: light;
+}
+
+.dark .geolibre-3d-tiles-panel {
+  color-scheme: dark;
+}
+
+.geolibre-3d-tiles-panel .three-d-tiles-control-header {
+  border-bottom-color: hsl(var(--border)) !important;
+  color: hsl(var(--popover-foreground)) !important;
+}
+
+.geolibre-3d-tiles-panel .three-d-tiles-control-close,
+.geolibre-3d-tiles-panel .three-d-tiles-empty,
+.geolibre-3d-tiles-panel .three-d-tiles-list-status,
+.geolibre-3d-tiles-panel .three-d-tiles-list-url,
+.geolibre-3d-tiles-panel .three-d-tiles-status {
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+.geolibre-3d-tiles-panel .three-d-tiles-control-close:hover {
+  color: hsl(var(--popover-foreground)) !important;
+}
+
+.geolibre-3d-tiles-panel .three-d-tiles-field,
+.geolibre-3d-tiles-panel .three-d-tiles-checkbox,
+.geolibre-3d-tiles-panel .three-d-tiles-list-title {
+  color: hsl(var(--popover-foreground)) !important;
+}
+
+.geolibre-3d-tiles-panel .three-d-tiles-input {
+  background: hsl(var(--background)) !important;
+  border-color: hsl(var(--input)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.geolibre-3d-tiles-panel .three-d-tiles-input[type="number"] {
+  min-height: 36px;
+  padding-right: 4px;
+}
+
+.geolibre-3d-tiles-panel
+  .three-d-tiles-input[type="number"]::-webkit-inner-spin-button,
+.geolibre-3d-tiles-panel
+  .three-d-tiles-input[type="number"]::-webkit-outer-spin-button {
+  min-height: 30px;
+  opacity: 1;
+  width: 22px;
+}
+
+.geolibre-3d-tiles-panel .three-d-tiles-input:focus {
+  border-color: hsl(var(--ring)) !important;
+  box-shadow: 0 0 0 2px hsl(var(--ring) / 0.16) !important;
+}
+
+.geolibre-3d-tiles-panel .three-d-tiles-checkbox input,
+.geolibre-3d-tiles-panel .three-d-tiles-list-actions input[type="checkbox"],
+.geolibre-3d-tiles-panel .three-d-tiles-opacity {
+  accent-color: hsl(var(--primary));
+}
+
+.geolibre-3d-tiles-panel .three-d-tiles-button,
+.geolibre-3d-tiles-panel .three-d-tiles-small-button {
+  background: hsl(var(--secondary)) !important;
+  border-color: hsl(var(--border)) !important;
+  color: hsl(var(--secondary-foreground)) !important;
+}
+
+.geolibre-3d-tiles-panel .three-d-tiles-button:hover:not(:disabled),
+.geolibre-3d-tiles-panel .three-d-tiles-small-button:hover:not(:disabled) {
+  background: hsl(var(--accent)) !important;
+  border-color: hsl(var(--border)) !important;
+  color: hsl(var(--accent-foreground)) !important;
+}
+
+.geolibre-3d-tiles-panel .three-d-tiles-button:disabled,
+.geolibre-3d-tiles-panel .three-d-tiles-small-button:disabled {
+  background: hsl(var(--muted)) !important;
+  border-color: hsl(var(--border)) !important;
+  color: hsl(var(--muted-foreground)) !important;
+  opacity: 0.75;
+}
+
+.geolibre-3d-tiles-panel .three-d-tiles-opacity {
+  width: 58px;
+}
+
+.geolibre-3d-tiles-panel .three-d-tiles-list-actions {
+  color: hsl(var(--popover-foreground)) !important;
+}
+
+.geolibre-3d-tiles-panel .three-d-tiles-status,
+.geolibre-3d-tiles-panel .three-d-tiles-list-item {
+  border-color: hsl(var(--border)) !important;
+}
+
+.geolibre-3d-tiles-panel .three-d-tiles-list-item.active {
+  background: hsl(var(--accent)) !important;
+  border-color: hsl(var(--ring)) !important;
+}
+
+.geolibre-3d-tiles-panel .three-d-tiles-status[data-status="loaded"],
+.geolibre-3d-tiles-panel .three-d-tiles-list-status[data-status="loaded"] {
+  color: var(--geolibre-3d-tiles-status-success) !important;
+}
+
+.geolibre-3d-tiles-panel .three-d-tiles-status[data-status="error"],
+.geolibre-3d-tiles-panel .three-d-tiles-list-status[data-status="error"] {
+  color: hsl(var(--destructive)) !important;
+}
+
+.geolibre-components-control input:not([type="checkbox"]):not([type="radio"]):not(
+    [type="range"]
+  ):focus,
+.geolibre-components-control select:focus,
+.geolibre-components-control textarea:focus {
+  border-color: #2f8f85;
+  box-shadow: 0 0 0 2px rgba(47, 143, 133, 0.16);
+  outline: none;
+}
+
+.maplibregl-ctrl button.maplibregl-ctrl-globe-enabled .maplibregl-ctrl-icon {
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' fill='none' stroke='%2333b5e5' viewBox='0 0 22 22'%3E%3Ccircle cx='11' cy='11' r='8.5'/%3E%3Cpath d='M17.5 11c0 4.819-3.02 8.5-6.5 8.5S4.5 15.819 4.5 11 7.52 2.5 11 2.5s6.5 3.681 6.5 8.5Z'/%3E%3Cpath d='M13.5 11c0 2.447-.331 4.64-.853 6.206-.262.785-.562 1.384-.872 1.777-.314.399-.58.517-.775.517s-.461-.118-.775-.517c-.31-.393-.61-.992-.872-1.777C8.831 15.64 8.5 13.446 8.5 11s.331-4.64.853-6.206c.262-.785.562-1.384.872-1.777.314-.399.58-.517.775-.517s.461.118.775.517c.31.393.61.992.872 1.777.522 1.565.853 3.76.853 6.206Z'/%3E%3Cpath d='M11 7.5c-1.909 0-3.622-.166-4.845-.428-.616-.132-1.08-.283-1.379-.434a1.3 1.3 0 0 1-.224-.138q.07-.058.224-.138c.299-.151.763-.302 1.379-.434C7.378 5.666 9.091 5.5 11 5.5s3.622.166 4.845.428c.616.132 1.08.283 1.379.434.105.053.177.1.224.138q-.07.058-.224.138c-.299.151-.763.302-1.379.434-1.223.262-2.936.428-4.845.428ZM4.486 6.436ZM11 16.5c-1.909 0-3.622-.166-4.845-.428-.616-.132-1.08-.283-1.379-.434a1.3 1.3 0 0 1-.224-.138 1.3 1.3 0 0 1 .224-.138c.299-.151.763-.302 1.379-.434C7.378 14.666 9.091 14.5 11 14.5s3.622.166 4.845.428c.616.132 1.08.283 1.379.434.105.053.177.1.224.138a1.3 1.3 0 0 1-.224.138c-.299.151-.763.302-1.379.434-1.223.262-2.936.428-4.845.428Zm-6.514-1.064ZM11 12.5c-2.46 0-4.672-.222-6.255-.574-.796-.177-1.406-.38-1.805-.59a1.5 1.5 0 0 1-.39-.272.3.3 0 0 1-.047-.064.3.3 0 0 1 .048-.064c.066-.073.189-.167.389-.272.399-.21 1.009-.413 1.805-.59C6.328 9.722 8.54 9.5 11 9.5s4.672.222 6.256.574c.795.177 1.405.38 1.804.59.2.105.323.2.39.272a.3.3 0 0 1 .047.064.3.3 0 0 1-.048.064 1.4 1.4 0 0 1-.389.272c-.399.21-1.009.413-1.804.59-1.584.352-3.796.574-6.256.574Zm-8.501-1.51v.002zm0 .018v.002zm17.002.002v-.002zm0-.018v-.002z'/%3E%3C/svg%3E");
+}
+
+/* Compass control (issue #508). Sits directly below the Fullscreen button. The
+   needle tracks the live bearing and its north half turns red the moment the
+   map is rotated or tilted, so a skewed view is unmistakable; while north-up
+   and flat the button is disabled (nothing to reset) but stays high-contrast,
+   since that is its resting appearance. GeoLibre keeps map controls light
+   (white) in both themes, so the needle uses dark fills that stay legible in
+   light and dark mode alike. The button selector carries two classes so it
+   outranks maplibre's equally-specific `.maplibregl-ctrl-group button { display:
+   block }` (which loads later and would otherwise left-align the needle). */
+.geolibre-reset-bearing-ctrl .geolibre-reset-bearing-button {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}
+
+.geolibre-reset-bearing-needle {
+  height: 24px;
+  transform-origin: 50% 50%;
+  width: 24px;
+}
+
+.geolibre-reset-bearing-needle-label {
+  fill: #1e293b;
+  font-family:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 8px;
+  font-weight: 700;
+  /* The label is a real SVG text node: stop it from being text-selected on a
+     click-drag and from firing the native text context menu on right-click. */
+  pointer-events: none;
+  transition: fill 150ms ease;
+  user-select: none;
+}
+
+.geolibre-reset-bearing-needle-north {
+  fill: #1e293b;
+  transition: fill 150ms ease;
+}
+
+/* Light, slim south tail so the upward north needle stays the single dominant
+   pointer (issue #537) — the two halves must not read as equal triangles. */
+.geolibre-reset-bearing-needle-south {
+  fill: #cbd5e1;
+}
+
+.geolibre-reset-bearing-button--active .geolibre-reset-bearing-needle-north,
+.geolibre-reset-bearing-button--active .geolibre-reset-bearing-needle-label {
+  fill: hsl(var(--destructive));
+}
+
+.geolibre-reset-bearing-ctrl .geolibre-reset-bearing-button:disabled {
+  cursor: default;
+}
+
+/* maplibre-gl-layer-control toggle button icon color.
+   The library (>=0.15.1) sizes the icon itself but leaves its color to the host
+   theme (the SVG uses stroke="currentColor"). GeoLibre keeps map controls light
+   in both light and dark mode, so pin the icon to a fixed dark color matching
+   the other controls — otherwise it inherits the dark-mode text color and goes
+   white-on-white over the white control background. */
+.maplibregl-ctrl-layer-control .layer-control-icon {
+  color: #1f2a37;
+}
+
+.geolibre-identify-popup .maplibregl-popup-content {
+  background: hsl(var(--popover));
+  border: 1px solid hsl(var(--border));
+  box-shadow:
+    0 10px 15px -3px rgb(0 0 0 / 0.18),
+    0 4px 6px -4px rgb(0 0 0 / 0.18);
+  color: hsl(var(--popover-foreground));
+  max-height: calc(100vh - 96px);
+  overflow: visible;
+}
+
+.geolibre-identify-popup-root {
+  max-height: min(640px, calc(100vh - 128px));
+  overflow: hidden;
+}
+
+.geolibre-identify-popup-rows {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: min(560px, calc(100vh - 184px));
+  overflow-y: scroll;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+
+.geolibre-identify-popup .maplibregl-popup-close-button {
+  color: hsl(var(--muted-foreground));
+}
+
+.geolibre-identify-popup .maplibregl-popup-close-button:hover {
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+}
+
+.geolibre-identify-popup.maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.geolibre-identify-popup.maplibregl-popup-anchor-top-left
+  .maplibregl-popup-tip,
+.geolibre-identify-popup.maplibregl-popup-anchor-top-right
+  .maplibregl-popup-tip {
+  border-bottom-color: hsl(var(--popover));
+}
+
+.geolibre-identify-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.geolibre-identify-popup.maplibregl-popup-anchor-bottom-left
+  .maplibregl-popup-tip,
+.geolibre-identify-popup.maplibregl-popup-anchor-bottom-right
+  .maplibregl-popup-tip {
+  border-top-color: hsl(var(--popover));
+}
+
+@media (max-width: 767px) {
+  .geolibre-components-control .maplibre-gl-control-grid-floating-panel,
+  .geolibre-components-control .maplibre-gl-control-grid-relocated,
+  .geolibre-pmtiles-control .maplibre-gl-pmtiles-layer-panel,
+  .geolibre-zarr-control .maplibre-gl-zarr-layer-panel,
+  .maplibregl-map .pc-control-panel,
+  .maplibregl-map .layer-control-panel,
+  .duckdb-control-panel {
+    box-sizing: border-box;
+    /* 96px clears the mobile top toolbar plus the panel's own top offset */
+    max-height: calc(100vh - 96px) !important;
+    max-height: calc(100dvh - 96px) !important;
+    max-width: calc(100vw - 20px) !important;
+    overflow-y: auto;
+  }
+
+  .duckdb-control-panel {
+    left: 10px !important;
+    right: auto !important;
+    width: calc(100vw - 20px) !important;
+  }
+
+  .geolibre-identify-popup .maplibregl-popup-content {
+    max-width: calc(100vw - 24px);
+  }
+}
+
+@media (max-width: 639px) {
+  /* On narrow screens the Layout submenu can be wider than the space Radix
+     has between the trigger and the viewport edge. Shift it left by the
+     shortfall (Radix reports it via the available-width variable) plus an
+     8px edge buffer so the submenu stays fully visible. */
+  .geolibre-layout-submenu {
+    margin-left: max(
+      0px,
+      calc(100% - var(--radix-dropdown-menu-content-available-width) + 8px)
+    );
+  }
+}
+
+.geolibre-identify-popup.maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: hsl(var(--popover));
+}
+
+.geolibre-identify-popup.maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: hsl(var(--popover));
+}
+
+.swipe-control-panel .swipe-control-select {
+  height: 28px;
+  line-height: 28px;
+  min-height: 0;
+  padding-bottom: 0;
+  padding-top: 0;
+}
+
+/* The library caps the panel with an inline max-height (500px), which
+   overflows short windows: the panel sits ~50px from the top of the map
+   with overflow hidden, so the bottom is cut off and only the inner
+   content area scrolls within the 500px cap. Clamp the panel to the map
+   height instead so the content scrollbar always reaches the bottom.
+   !important is needed to beat the inline style, and this rule sits
+   after the small-screen media query above so it wins there too. */
+.maplibregl-map .pc-control-panel {
+  max-height: min(500px, calc(100% - 60px)) !important;
+}
+
+.dark .pc-control-toggle {
+  background: hsl(var(--popover));
+  color: hsl(var(--popover-foreground));
+}
+
+.dark .pc-control-toggle:hover {
+  background: hsl(var(--muted));
+}
+
+.dark .pc-control-icon svg {
+  fill: none;
+  stroke: hsl(var(--popover-foreground));
+}
+
+.dark .pc-control-panel {
+  background: hsl(var(--popover));
+  border: 1px solid hsl(var(--border));
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.45);
+  color: hsl(var(--popover-foreground));
+}
+
+.dark .pc-control-header,
+.dark .pc-control-nav {
+  background: hsl(var(--muted));
+  border-color: hsl(var(--border));
+}
+
+.dark .pc-control-title,
+.dark .pc-collection-title,
+.dark .pc-result-title,
+.dark .pc-details-title,
+.dark .pc-section-title,
+.dark .pc-meta-item .pc-value,
+.dark .pc-stats-grid > div > strong,
+.dark .pc-point-values > div > strong,
+.dark .pc-stats-title,
+.dark .pc-legend-title,
+.dark .pc-tilejson-card > div > strong,
+.dark .pc-layer-name,
+.dark .pc-inspector-title,
+.dark .pc-opacity-value,
+.dark .pc-cloud-value,
+.dark .pc-advanced-render summary,
+.dark .pc-checkbox-group label,
+.dark .pc-asset-name {
+  color: hsl(var(--popover-foreground));
+}
+
+.dark .pc-control-close,
+.dark .pc-nav-btn,
+.dark .pc-loading,
+.dark .pc-collection-description,
+.dark .pc-label,
+.dark .pc-bbox-text,
+.dark .pc-date-separator,
+.dark .pc-results-count,
+.dark .pc-results-empty,
+.dark .pc-result-date,
+.dark .pc-result-cloud,
+.dark .pc-asset-type,
+.dark .pc-stats-grid > div > span,
+.dark .pc-point-values > div > span,
+.dark .pc-legend-labels,
+.dark .pc-tilejson-card > div > span,
+.dark .pc-layers-empty,
+.dark .pc-inspector-hint,
+.dark .pc-inspector-coords,
+.dark .pc-opacity-label,
+.dark .pc-rescale-separator {
+  color: hsl(var(--muted-foreground));
+}
+
+.dark .pc-control-close:hover,
+.dark .pc-btn-icon:hover {
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+}
+
+.dark .pc-search-box,
+.dark .pc-selected-collection,
+.dark .pc-bbox-display,
+.dark .pc-details-meta,
+.dark .pc-asset-item,
+.dark .pc-tool-loading,
+.dark .pc-custom-viz,
+.dark .pc-point-json,
+.dark .pc-result-thumbnail {
+  background: hsl(var(--muted));
+}
+
+.dark .pc-collection-item,
+.dark .pc-result-item,
+.dark .pc-stats-card,
+.dark .pc-legend-card,
+.dark .pc-tilejson-card,
+.dark .pc-layer-item,
+.dark .pc-inspector-panel,
+.dark .pc-custom-viz {
+  border-color: hsl(var(--border));
+}
+
+.dark .pc-collection-item:hover,
+.dark .pc-result-item:hover {
+  background: hsl(var(--accent));
+  border-color: hsl(var(--ring));
+}
+
+.dark .pc-result-selected,
+.dark .pc-result-selected:hover {
+  background: hsl(var(--accent));
+  border-color: #f59e0b;
+}
+
+.dark .pc-tag,
+.dark .pc-btn-active,
+.dark .pc-layer-controls-active {
+  background: rgb(14 116 144 / 0.22);
+  color: #67e8f9;
+}
+
+.dark .pc-search-input,
+.dark .pc-input {
+  background: hsl(var(--background));
+  border-color: hsl(var(--border));
+  color: hsl(var(--foreground));
+}
+
+.dark .pc-search-input::placeholder,
+.dark .pc-input::placeholder {
+  color: hsl(var(--muted-foreground));
+}
+
+.dark .pc-search-input:focus,
+.dark .pc-input:focus {
+  border-color: hsl(var(--ring));
+  box-shadow: inset 0 0 0 1px hsl(var(--ring));
+}
+
+.dark .pc-btn,
+.dark .pc-nav-btn {
+  background: hsl(var(--background));
+  border-color: hsl(var(--border));
+  color: hsl(var(--foreground));
+}
+
+.dark .pc-btn:hover,
+.dark .pc-nav-btn:hover {
+  background: hsl(var(--accent));
+}
+
+.dark .pc-btn:disabled:hover {
+  background: hsl(var(--background));
+}
+
+.dark .pc-btn-primary,
+.dark .pc-nav-btn.active,
+.dark .pc-search-btn-loading,
+.dark .pc-search-btn-loading:disabled,
+.dark .pc-search-btn-loading:disabled:hover,
+.dark .pc-inspect-active,
+.dark .pc-inspect-active:hover {
+  background: #0891b2;
+  border-color: #0891b2;
+  color: #ecfeff;
+}
+
+.dark .pc-btn-back {
+  color: #67e8f9;
+}
+
+.dark .pc-error,
+.dark .pc-tool-error {
+  background: rgb(127 29 29 / 0.35);
+  color: #fecaca;
+}
+
+.dark .pc-tool-success {
+  background: rgb(20 83 45 / 0.35);
+  color: #bbf7d0;
+}
+
+.dark .pc-spinner {
+  border-color: hsl(var(--border));
+  border-top-color: #67e8f9;
+}
+
+.dark .pc-control-content::-webkit-scrollbar-track {
+  background: hsl(var(--muted));
+}
+
+.dark .pc-control-content::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+}
+
+.geolibre-earth-engine-control .plugin-control-toggle {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+}
+
+.geolibre-earth-engine-control .plugin-control-icon {
+  align-items: center;
+  display: flex;
+  height: 100%;
+  justify-content: center;
+  width: 100%;
+}
+
+/* The repeated class outranks the upstream stylesheet's scoped variable
+   blocks (.plugin-control-panel.earth-engine-panel and its dark variants)
+   so the app-token remap below keeps winning after the 0.4.2 selector
+   scoping. */
+.geolibre-earth-engine-panel.geolibre-earth-engine-panel.geolibre-earth-engine-panel {
+  --ee-panel-bg: hsl(var(--popover));
+  --ee-panel-elevated: hsl(var(--card));
+  --ee-panel-muted: hsl(var(--muted));
+  --ee-panel-text: hsl(var(--popover-foreground));
+  --ee-panel-subtle: hsl(var(--muted-foreground));
+  --ee-panel-placeholder: hsl(var(--muted-foreground));
+  --ee-panel-border: hsl(var(--border));
+  --ee-panel-border-strong: hsl(var(--input));
+  --ee-input-bg: hsl(var(--background));
+  --ee-input-text: hsl(var(--foreground));
+  --ee-item-bg: hsl(var(--card));
+  --ee-active-bg: hsl(var(--accent));
+  --ee-active-border: hsl(var(--ring));
+  --ee-button-primary: hsl(var(--primary));
+  --ee-button-muted: hsl(var(--muted-foreground));
+  --ee-button-danger: hsl(var(--destructive));
+  --ee-shadow: 0 16px 40px hsl(var(--foreground) / 0.16);
+  --geolibre-ee-panel-left: 10px;
+
+  color-scheme: light;
+  left: var(--geolibre-ee-panel-left) !important;
+  max-width: calc(100% - var(--geolibre-ee-panel-left) * 2);
+}
+
+.dark .geolibre-earth-engine-panel.geolibre-earth-engine-panel.geolibre-earth-engine-panel {
+  --ee-shadow: 0 16px 40px hsl(0 0% 0% / 0.4);
+
+  color-scheme: dark;
+}
+
+.geolibre-earth-engine-panel .plugin-control-input:focus,
+.geolibre-earth-engine-panel .plugin-control-input:focus-visible {
+  border-color: hsl(var(--ring));
+  box-shadow: inset 0 0 0 1px hsl(var(--ring));
+  outline: none;
+}
+
+/* maplibre-gl-raster themes its panel from prefers-color-scheme (the OS
+   setting), while GeoLibre themes from the .dark class on <html>. All of
+   the panel's colors flow through --mlr-* custom properties, so remapping
+   them onto the app theme tokens keeps the panel in sync with the in-app
+   light/dark toggle. The doubled selectors outrank the upstream
+   prefers-color-scheme block regardless of stylesheet order. */
+.mlr-control.geolibre-raster-control,
+.mlr-control-panel.geolibre-raster-panel {
+  --mlr-bg: hsl(var(--popover));
+  --mlr-surface-muted: hsl(var(--muted));
+  --mlr-surface-soft: hsl(var(--card));
+  --mlr-text: hsl(var(--popover-foreground));
+  --mlr-text-strong: hsl(var(--foreground));
+  --mlr-text-soft: hsl(var(--popover-foreground) / 0.8);
+  --mlr-text-muted: hsl(var(--muted-foreground));
+  --mlr-text-faint: hsl(var(--muted-foreground) / 0.75);
+  --mlr-border: hsl(var(--border));
+  --mlr-border-soft: hsl(var(--border) / 0.8);
+  --mlr-border-faint: hsl(var(--border) / 0.6);
+  --mlr-border-strong: hsl(var(--input));
+  --mlr-accent: hsl(var(--primary));
+  --mlr-accent-strong: hsl(var(--primary) / 0.85);
+  --mlr-accent-soft: hsl(var(--primary) / 0.12);
+  --mlr-hover: hsl(var(--foreground) / 0.06);
+  --mlr-error: hsl(var(--destructive));
+  --mlr-disabled-bg: hsl(var(--muted));
+  --mlr-disabled-text: hsl(var(--muted-foreground) / 0.5);
+  --mlr-scrollbar: hsl(var(--border));
+  --mlr-scrollbar-hover: hsl(var(--input));
+  --mlr-shadow: hsl(var(--foreground) / 0.12);
+  --mlr-histogram-neutral: hsl(var(--foreground));
+
+  color-scheme: light;
+}
+
+.dark .mlr-control.geolibre-raster-control,
+.dark .mlr-control-panel.geolibre-raster-panel {
+  --mlr-shadow: hsl(0 0% 0% / 0.4);
+
+  color-scheme: dark;
+}
+
+/* maplibre-gl-vector themes its panel from prefers-color-scheme (the OS
+   setting), while GeoLibre themes from the .dark class on <html>. All of
+   the panel's colors flow through --vc-* custom properties, so remapping
+   them onto the app theme tokens keeps the panel in sync with the in-app
+   light/dark toggle, following the raster panel pattern above. The doubled
+   selectors outrank the upstream prefers-color-scheme block regardless of
+   stylesheet order. The attribute picker popup is themed through the same
+   variables; it mounts in MapLibre's popup container without a hook for a
+   custom class, so it is keyed off html:not(.dark)/.dark instead. */
+.vector-control.geolibre-vector-control,
+.vector-control-panel.geolibre-vector-panel,
+html:not(.dark) .vector-control-popup,
+.dark .vector-control-popup {
+  --vc-bg: hsl(var(--popover));
+  --vc-text: hsl(var(--popover-foreground));
+  --vc-text-strong: hsl(var(--foreground));
+  --vc-text-soft: hsl(var(--popover-foreground) / 0.8);
+  --vc-muted: hsl(var(--muted-foreground));
+  --vc-border: hsl(var(--border));
+  --vc-border-soft: hsl(var(--border) / 0.8);
+  --vc-item-bg: hsl(var(--card));
+  --vc-hover: hsl(var(--foreground) / 0.06);
+  --vc-accent: hsl(var(--primary));
+  --vc-accent-hover: hsl(var(--primary) / 0.85);
+  --vc-accent-soft: hsl(var(--primary) / 0.12);
+  --vc-accent-text: hsl(var(--primary-foreground));
+  --vc-error: hsl(var(--destructive));
+  --vc-input-bg: hsl(var(--popover));
+  --vc-input-border: hsl(var(--input));
+  --vc-scrollbar: hsl(var(--border));
+  --vc-scrollbar-hover: hsl(var(--input));
+  --vc-shadow: 0 0 0 2px hsl(var(--foreground) / 0.12);
+
+  color-scheme: light;
+}
+
+.dark .vector-control.geolibre-vector-control,
+.dark .vector-control-panel.geolibre-vector-panel,
+.dark .vector-control-popup {
+  --vc-shadow: 0 0 0 2px hsl(0 0% 0% / 0.4);
+
+  color-scheme: dark;
+}
+
+/* The panel content scrolls vertically (overflow-y: auto), which forces
+   overflow-x to clip and cuts off the Load button's offset focus ring on
+   the right edge. Give the scroll area a little horizontal breathing room
+   so the ring is not clipped. */
+.vector-control-panel.geolibre-vector-panel .vector-control-content {
+  padding-inline: 5px;
+}
+
+/* The upstream stylesheet themes the MapLibre popup chrome around the
+   picker popup from prefers-color-scheme; re-key it to the app theme. The
+   html prefixes also outrank the upstream :has() rules when the OS scheme
+   and the app theme disagree. */
+html:not(.dark) .maplibregl-popup:has(.vector-control-popup) .maplibregl-popup-content {
+  background: hsl(var(--popover));
+  box-shadow: 0 1px 6px hsl(var(--foreground) / 0.25);
+}
+
+html.dark .maplibregl-popup:has(.vector-control-popup) .maplibregl-popup-content {
+  background: hsl(var(--popover));
+  box-shadow: 0 1px 6px hsl(0 0% 0% / 0.5);
+}
+
+html:not(.dark) .maplibregl-popup:has(.vector-control-popup) .maplibregl-popup-close-button,
+html.dark .maplibregl-popup:has(.vector-control-popup) .maplibregl-popup-close-button {
+  color: hsl(var(--muted-foreground));
+}
+
+html:not(.dark) .maplibregl-popup-anchor-top:has(.vector-control-popup) .maplibregl-popup-tip,
+html:not(.dark) .maplibregl-popup-anchor-top-left:has(.vector-control-popup) .maplibregl-popup-tip,
+html:not(.dark) .maplibregl-popup-anchor-top-right:has(.vector-control-popup) .maplibregl-popup-tip,
+html.dark .maplibregl-popup-anchor-top:has(.vector-control-popup) .maplibregl-popup-tip,
+html.dark .maplibregl-popup-anchor-top-left:has(.vector-control-popup) .maplibregl-popup-tip,
+html.dark .maplibregl-popup-anchor-top-right:has(.vector-control-popup) .maplibregl-popup-tip {
+  border-bottom-color: hsl(var(--popover));
+}
+
+html:not(.dark) .maplibregl-popup-anchor-bottom:has(.vector-control-popup) .maplibregl-popup-tip,
+html:not(.dark) .maplibregl-popup-anchor-bottom-left:has(.vector-control-popup) .maplibregl-popup-tip,
+html:not(.dark) .maplibregl-popup-anchor-bottom-right:has(.vector-control-popup) .maplibregl-popup-tip,
+html.dark .maplibregl-popup-anchor-bottom:has(.vector-control-popup) .maplibregl-popup-tip,
+html.dark .maplibregl-popup-anchor-bottom-left:has(.vector-control-popup) .maplibregl-popup-tip,
+html.dark .maplibregl-popup-anchor-bottom-right:has(.vector-control-popup) .maplibregl-popup-tip {
+  border-top-color: hsl(var(--popover));
+}
+
+html:not(.dark) .maplibregl-popup-anchor-left:has(.vector-control-popup) .maplibregl-popup-tip,
+html.dark .maplibregl-popup-anchor-left:has(.vector-control-popup) .maplibregl-popup-tip {
+  border-right-color: hsl(var(--popover));
+}
+
+html:not(.dark) .maplibregl-popup-anchor-right:has(.vector-control-popup) .maplibregl-popup-tip,
+html.dark .maplibregl-popup-anchor-right:has(.vector-control-popup) .maplibregl-popup-tip {
+  border-left-color: hsl(var(--popover));
+}
+
+/* The Web Services controls (FEMA NFHL, NASA Earthdata, US EPA EnviroAtlas,
+   USGS National Map) theme themselves from prefers-color-scheme (the OS
+   setting), while GeoLibre themes from the .dark class on <html>. Each
+   package's colors flow through its own custom properties, so remapping
+   them onto the app theme tokens keeps the panels in sync with the in-app
+   light/dark toggle, following the raster/vector panel pattern above. The
+   panels mount in the map container without the configured control class,
+   so the selectors key off the package classes; the repeated classes
+   outrank the upstream prefers-color-scheme and .dark-ancestor blocks
+   regardless of stylesheet order.
+
+   FEMA and NASA share the generic .plugin-control/.plugin-control-panel
+   template classes (as does Earth Engine), and their stylesheets style
+   those classes unscoped, so whichever sheet loads last paints every
+   panel in the family with its own variables (NASA's
+   `background: var(--ne-bg, #fff)` repaints the FEMA panel white, for
+   example). Defining both token families on all family elements makes
+   the cascade winner irrelevant: every variable resolves to the same
+   app token. */
+.plugin-control.plugin-control.plugin-control.plugin-control.plugin-control,
+.plugin-control-panel.plugin-control-panel.plugin-control-panel.plugin-control-panel.plugin-control-panel,
+.fema-wms-popup.fema-wms-popup.fema-wms-popup.fema-wms-popup.fema-wms-popup {
+  --fw-bg: hsl(var(--popover));
+  --fw-fg: hsl(var(--popover-foreground));
+  --fw-muted: hsl(var(--muted-foreground));
+  --fw-border: hsl(var(--border));
+  --fw-accent: hsl(var(--primary));
+  --fw-accent-hover: hsl(var(--primary) / 0.85);
+  --fw-accent-contrast: hsl(var(--primary-foreground));
+  --fw-input-bg: hsl(var(--popover));
+  --fw-input-border: hsl(var(--input));
+  --fw-row-hover: hsl(var(--foreground) / 0.06);
+  --fw-shadow: 0 0 0 2px hsl(var(--foreground) / 0.12);
+  --fw-scroll-thumb: hsl(var(--border));
+  --fw-scroll-thumb-hover: hsl(var(--input));
+  --fw-error: hsl(var(--destructive));
+  --fw-legend-bg: hsl(var(--card));
+  --ne-bg: hsl(var(--popover));
+  --ne-fg: hsl(var(--popover-foreground));
+  --ne-fg-muted: hsl(var(--muted-foreground));
+  --ne-border: hsl(var(--border));
+  --ne-input-border: hsl(var(--input));
+  --ne-input-bg: hsl(var(--popover));
+  --ne-accent: hsl(var(--primary));
+  --ne-accent-hover: hsl(var(--primary) / 0.85);
+  --ne-accent-fg: hsl(var(--primary-foreground));
+  --ne-danger: hsl(var(--destructive));
+  --ne-danger-hover: hsl(var(--destructive) / 0.85);
+  --ne-hover: hsl(var(--foreground) / 0.06);
+  --ne-row-bg: hsl(var(--card));
+  --ne-badge-bg: hsl(var(--muted));
+  --ne-badge-fg: hsl(var(--muted-foreground));
+  --ne-scrollbar: hsl(var(--border));
+  --ne-scrollbar-hover: hsl(var(--input));
+  --ne-shadow: hsl(var(--foreground) / 0.12);
+
+  color-scheme: light;
+}
+
+.dark .plugin-control.plugin-control.plugin-control.plugin-control.plugin-control,
+.dark .plugin-control-panel.plugin-control-panel.plugin-control-panel.plugin-control-panel.plugin-control-panel,
+.dark .fema-wms-popup.fema-wms-popup.fema-wms-popup.fema-wms-popup.fema-wms-popup {
+  --fw-shadow: 0 0 0 2px hsl(0 0% 0% / 0.45);
+  --ne-shadow: hsl(0 0% 0% / 0.4);
+
+  color-scheme: dark;
+}
+
+.enviroatlas-control.enviroatlas-control.enviroatlas-control,
+.enviroatlas-panel.enviroatlas-panel.enviroatlas-panel {
+  --ea-bg: hsl(var(--popover));
+  --ea-fg: hsl(var(--popover-foreground));
+  --ea-muted: hsl(var(--muted-foreground));
+  --ea-border: hsl(var(--border));
+  --ea-accent: hsl(var(--primary));
+  --ea-accent-fg: hsl(var(--primary-foreground));
+  --ea-hover: hsl(var(--foreground) / 0.06);
+  --ea-input-bg: hsl(var(--popover));
+  --ea-scrollbar: hsl(var(--border));
+  --ea-scrollbar-hover: hsl(var(--input));
+  --ea-shadow: hsl(var(--foreground) / 0.12);
+  --ea-error: hsl(var(--destructive));
+  --ea-notice-bg: hsl(var(--muted));
+
+  color-scheme: light;
+}
+
+.dark .enviroatlas-control.enviroatlas-control.enviroatlas-control,
+.dark .enviroatlas-panel.enviroatlas-panel.enviroatlas-panel {
+  --ea-shadow: hsl(0 0% 0% / 0.45);
+
+  color-scheme: dark;
+}
+
+.national-map.national-map.national-map,
+.national-map-panel.national-map-panel.national-map-panel {
+  --nm-bg: hsl(var(--popover));
+  --nm-fg: hsl(var(--popover-foreground));
+  --nm-fg-strong: hsl(var(--foreground));
+  --nm-muted: hsl(var(--muted-foreground));
+  --nm-border: hsl(var(--border));
+  --nm-input-border: hsl(var(--input));
+  --nm-accent: hsl(var(--primary));
+  --nm-accent-hover: hsl(var(--primary) / 0.85);
+  --nm-accent-ring: hsl(var(--primary) / 0.15);
+  --nm-row-hover: hsl(var(--foreground) / 0.06);
+  --nm-btn-hover: hsl(var(--foreground) / 0.06);
+  --nm-shadow: 0 0 0 2px hsl(var(--foreground) / 0.12);
+  --nm-scroll-thumb: hsl(var(--border));
+  --nm-scroll-thumb-hover: hsl(var(--input));
+  --nm-disabled: hsl(var(--muted));
+  --nm-disabled-fg: hsl(var(--muted-foreground));
+
+  color-scheme: light;
+}
+
+.dark .national-map.national-map.national-map,
+.dark .national-map-panel.national-map-panel.national-map-panel {
+  --nm-shadow: 0 0 0 2px hsl(0 0% 0% / 0.5);
+
+  color-scheme: dark;
+}
+
+/* maplibre-gl-overture-maps themes its control, panel, and inspect popup
+   from prefers-color-scheme (the OS theme): in `auto` mode it stamps a hard
+   `ovt-theme-light`/`ovt-theme-dark` class on the elements from the system
+   preference, so a light OS keeps the panel light even when the app is in
+   dark mode. Remapping the upstream `--ovt-*` tokens to the app theme tokens
+   keys the control to the app's light/dark toggle instead. The repeated
+   classes outrank the upstream `.overture-control.ovt-theme-*` and
+   prefers-color-scheme blocks regardless of stylesheet order. */
+.overture-control.overture-control.overture-control,
+.overture-control-panel.overture-control-panel.overture-control-panel,
+.overture-popup-content.overture-popup-content.overture-popup-content {
+  --ovt-bg: hsl(var(--popover));
+  --ovt-fg: hsl(var(--popover-foreground));
+  --ovt-text: hsl(var(--popover-foreground));
+  --ovt-muted: hsl(var(--muted-foreground));
+  --ovt-border: hsl(var(--border));
+  --ovt-input-border: hsl(var(--input));
+  --ovt-input-bg: hsl(var(--popover));
+  --ovt-hover: hsl(var(--foreground) / 0.06);
+  --ovt-accent: hsl(var(--primary));
+  --ovt-scrollbar: hsl(var(--border));
+  --ovt-scrollbar-hover: hsl(var(--input));
+  --ovt-error-bg: hsl(var(--destructive) / 0.15);
+  --ovt-error-fg: hsl(var(--destructive));
+
+  color-scheme: light;
+}
+
+.dark .overture-control.overture-control.overture-control,
+.dark .overture-control-panel.overture-control-panel.overture-control-panel,
+.dark .overture-popup-content.overture-popup-content.overture-popup-content {
+  color-scheme: dark;
+}
+
+/* Map-only fullscreen (opengeos/GeoLibre#611).
+ *
+ * The map Fullscreen control maximizes the map canvas (requestFullscreen on the
+ * map container). Chromium pulls that element into the browser top layer, so the
+ * workspace chrome is hidden automatically. WebKit (the Tauri desktop webview)
+ * does not, leaving the toolbar and side panels painted around and on top of the
+ * map. DesktopShell mirrors the fullscreen state onto the shell as
+ * `data-map-fullscreen`; collapse everything except the map so the canvas owns
+ * the whole window on every engine.
+ *
+ * The shell is `flex flex-col`: its direct children are the toolbar, the
+ * workspace row (Layers + map + Style), the attribute table, and the status bar.
+ * Hide all of them except the row, then within the row hide everything except
+ * the `<main>` map landmark, which flexes to fill. */
+[data-map-fullscreen] > *:not([data-workspace-row]) {
+  display: none !important;
+}
+
+[data-map-fullscreen] [data-workspace-row] > *:not(main) {
+  display: none !important;
+}
+
+/* Sample-data dropdowns in the Add Data panels (3D Tiles, LiDAR, DuckDB,
+   FlatGeobuf, PMTiles, Zarr, Splatting). The upstream packages style these classes with
+   their own light / prefers-color-scheme colors, which do not match
+   GeoLibre's class-based theming (the app forces color-scheme: light), so map
+   them onto the app's design tokens here so the dropdown follows the panel. */
+:is(
+  .duckdb-sample-trigger,
+  .three-d-tiles-sample-trigger,
+  .maplibre-gl-sample-trigger,
+  .splat-sample-trigger,
+  .lidar-sample-trigger
+) {
+  background-color: hsl(var(--background)) !important;
+  border-color: hsl(var(--input)) !important;
+  color: hsl(var(--muted-foreground)) !important;
+}
+
+:is(
+  .duckdb-sample-trigger,
+  .three-d-tiles-sample-trigger,
+  .maplibre-gl-sample-trigger,
+  .splat-sample-trigger,
+  .lidar-sample-trigger
+):is(:hover, .open, :focus-visible, :active) {
+  border-color: hsl(var(--ring)) !important;
+}
+
+:is(
+  .duckdb-sample-menu,
+  .three-d-tiles-sample-menu,
+  .maplibre-gl-sample-menu,
+  .splat-sample-menu,
+  .lidar-sample-menu
+) {
+  background-color: hsl(var(--popover)) !important;
+  border-color: hsl(var(--border)) !important;
+}
+
+:is(
+  .duckdb-sample-option,
+  .three-d-tiles-sample-option,
+  .maplibre-gl-sample-option,
+  .splat-sample-option,
+  .lidar-sample-option
+) {
+  color: hsl(var(--popover-foreground)) !important;
+}
+
+:is(
+  .duckdb-sample-option,
+  .three-d-tiles-sample-option,
+  .maplibre-gl-sample-option,
+  .splat-sample-option,
+  .lidar-sample-option
+):is(:hover, :focus-visible, :active) {
+  background-color: hsl(var(--accent)) !important;
+  color: hsl(var(--accent-foreground)) !important;
+}

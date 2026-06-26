@@ -1,0 +1,35 @@
+import clsx from "clsx";
+import type { HTMLAttributes, ReactNode } from "react";
+
+export interface InspectorProps extends HTMLAttributes<HTMLDivElement> {
+  title?: string;
+  emptyMessage?: string;
+  children?: ReactNode;
+}
+
+export function Inspector({
+  title = "Properties",
+  emptyMessage = "No selection",
+  children,
+  className,
+  ...props
+}: InspectorProps) {
+  return (
+    <div
+      className={clsx(
+        "flex h-full flex-col bg-[var(--survey-surface)] text-sm text-[var(--survey-text)]",
+        className,
+      )}
+      {...props}
+    >
+      <div className="border-b border-[var(--survey-border)] bg-[var(--survey-panel-header)] px-3 py-2 font-medium">
+        {title}
+      </div>
+      <div className="flex-1 overflow-auto p-3">
+        {children ?? (
+          <p className="text-[var(--survey-text-muted)]">{emptyMessage}</p>
+        )}
+      </div>
+    </div>
+  );
+}

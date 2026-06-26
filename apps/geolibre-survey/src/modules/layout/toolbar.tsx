@@ -1,0 +1,104 @@
+import { useSurveyServices } from "@/core/providers";
+import { SettingsDialog } from "@/modules/settings/settings-dialog";
+import { useNotificationStore } from "@survey/core";
+import { Button, Toolbar } from "@survey/ui";
+import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate, useParams } from "react-router-dom";
+import { useProjectActions } from "@/modules/project/use-project-actions";
+
+export function SurveyToolbar() {
+  const { t } = useTranslation();
+  const { commands, workers, plugins } = useSurveyServices();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [canUndo, setCanUndo] = useState(false);
+  const [canRedo, setCanRedo] = useState(false);
+  const navigate = useNavigate();
+  const { projectId } = useParams();
+  const { saveProject, closeProject } = useProjectActions();
+  const addToast = useNotificationStore((s) => s.addToast);
+  const pluginButtons = plugins.getContributions().toolbarButtons;
+
+  const refreshStacks = () => {
+    setCanUndo(commands.canUndo());
+    setCanRedo(commands.canRedo());
+  };
+
+  useEffect(() => {
+    const id = setInterval(refreshStacks, 300);
+    return () => clearInterval(id);
+  }, [commands]);
+
+  return (
+    <>
+      <Toolbar
+        left={
+          <>
+            <Button size="sm" onClick={() => navigate("/")}>
+              {t("project.gallery")}
+            </Button>
+            <Button size="sm" onClick={() => void saveProject()}>
+              {t("project.save")}
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => {
+                closeProject();
+                navigate("/");
+              }}
+            >
+              {t("project.close")}
+            </Button>
+          </>
+        }
+        center={<span className="text-sm font-medium">{projectId}</span>}
+        right={
+          <>
+            <Button
+              size="sm"
+              disabled={!canUndo}
+              onClick={() => {
+                void commands.undo().then(refreshStacks);
+              }}
+            >
+              {t("toolbar.undo")}
+            </Button>
+            <Button
+              size="sm"
+              disabled={!canRedo}
+              onClick={() => {
+                void commands.redo().then(refreshStacks);
+              }}
+            >
+              {t("toolbar.redo")}
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => {
+                void workers.run("raster", { demo: true }).then(() => {
+                  addToast("Worker completed", "success");
+                });
+              }}
+            >
+              {t("toolbar.stubWorker")}
+            </Button>
+            {pluginButtons.map((btn) => (
+              <Button
+                key={btn.id}
+                size="sm"
+                onClick={btn.onClick}
+                data-testid={`plugin-toolbar-${btn.id}`}
+              >
+                {btn.label}
+              </Button>
+            ))}
+            <Button size="sm" onClick={() => setSettingsOpen(true)}>
+              {t("toolbar.settings")}
+            </Button>
+          </>
+        }
+      />
+      <SettingsDialog open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+    </>
+  );
+}

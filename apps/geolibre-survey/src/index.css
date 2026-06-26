@@ -1,0 +1,24 @@
+@import "tailwindcss";
+@import "../../../packages/survey-ui/src/tokens.css";
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family:
+    system-ui,
+    -apple-system,
+    Segoe UI,
+    Roboto,
+    sans-serif;
+  background: var(--survey-bg);
+  color: var(--survey-text);
+}
+
+.maplibregl-map {
+  font-family: inherit;
+}

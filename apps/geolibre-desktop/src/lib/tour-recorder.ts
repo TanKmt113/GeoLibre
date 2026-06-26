@@ -1,0 +1,559 @@
+import type { Map as MapLibreMap } from "maplibre-gl";
+
+/**
+ * Records an animated camera "tour" across a sequence of keyframes to a video
+ * file by capturing the live MapLibre canvas.
+ *
+ * The map canvas is created with `preserveDrawingBuffer: true` (see
+ * `packages/map/src/map-controller.ts`), so `canvas.captureStream()` works
+ * without any constructor change. Recording flies the camera from each keyframe
+ * to the next with `map.flyTo` while a `MediaRecorder` samples the canvas; the
+ * result is a WebM blob the caller saves to disk.
+ */
+
+/** A single camera stop in a tour. */
+export interface TourKeyframe {
+  /** Stable id for list keys and reordering. */
+  id: string;
+  /** Map center as `[lng, lat]`. */
+  center: [number, number];
+  zoom: number;
+  pitch: number;
+  bearing: number;
+  /**
+   * Milliseconds to animate FROM the previous keyframe TO this one. Ignored for
+   * the first keyframe (the tour starts parked there).
+   */
+  durationMs: number;
+}
+
+// Frame-rate and per-segment duration bounds, shared by the dialog UI and the
+// configuration parser so a hand-edited or stale file is clamped to the same
+// range the controls enforce.
+/** Default frames per second sampled from the canvas. */
+export const DEFAULT_FPS = 30;
+/** Lowest selectable frame rate. */
+export const MIN_FPS = 10;
+/** Highest selectable frame rate. */
+export const MAX_FPS = 60;
+/** Default seconds to animate into a newly added keyframe. */
+export const DEFAULT_SEGMENT_SECONDS = 4;
+/** Shortest allowed transition between two keyframes, in seconds. */
+export const MIN_SEGMENT_SECONDS = 0.5;
+/** Longest allowed transition between two keyframes, in seconds. */
+export const MAX_SEGMENT_SECONDS = 30;
+
+// Camera bounds MapLibre supports, used to clamp values read from a saved
+// configuration so a hand-edited file can't carry an out-of-range camera.
+const MAX_ZOOM = 24;
+const MAX_PITCH = 85;
+/**
+ * Upper bound on keyframes accepted from a file, far beyond any real tour, so a
+ * crafted or accidentally huge JSON can't make the parser allocate a giant
+ * array and the dialog mint an id per entry in a loop.
+ */
+const MAX_KEYFRAMES = 500;
+/**
+ * Upper bound on the raw config text before parsing. A real tour (even the
+ * 500-keyframe maximum) is well under 100 KB, so 1 MB is generous while still
+ * rejecting a pathological file before `JSON.parse` allocates it.
+ */
+const MAX_CONFIG_TEXT_LENGTH = 1_000_000;
+
+/** A short still hold at the start of the tour so the opening frame is steady. */
+export const START_HOLD_MS = 400;
+/** A short still hold at the end so the closing frame is not cut off abruptly. */
+export const END_HOLD_MS = 600;
+/** How long to wait for the encoder's final `onstop` before giving up. */
+export const STOP_TIMEOUT_MS = 10_000;
+
+/** WebM codecs tried in order; the first the browser supports is used. */
+export const TOUR_MIME_CANDIDATES = [
+  "video/webm;codecs=vp9",
+  "video/webm;codecs=vp8",
+  "video/webm",
+] as const;
+
+/**
+ * Pick the first supported recording MIME type from a candidate list. Returns
+ * `null` when none are supported. Kept pure (the support check is injected) so
+ * it can be unit tested without a DOM.
+ */
+export function pickSupportedMimeType(
+  candidates: readonly string[],
+  isSupported: (type: string) => boolean,
+): string | null {
+  for (const type of candidates) {
+    if (isSupported(type)) return type;
+  }
+  return null;
+}
+
+/**
+ * Total wall-clock duration of a tour in milliseconds: the start/end holds plus
+ * the segment duration leading into every keyframe after the first.
+ */
+export function estimateTourDurationMs(
+  keyframes: readonly Pick<TourKeyframe, "durationMs">[],
+): number {
+  if (keyframes.length < 2) return 0;
+  const segments = keyframes
+    .slice(1)
+    .reduce((sum, kf) => sum + Math.max(0, kf.durationMs), 0);
+  return START_HOLD_MS + segments + END_HOLD_MS;
+}
+
+// --- Tour configuration (save / load) ---------------------------------------
+
+/** `type` marker identifying a saved Record Map Tour configuration file. */
+export const TOUR_CONFIG_TYPE = "geolibre-tour";
+/** Schema version of the saved tour configuration file. */
+export const TOUR_CONFIG_VERSION = 1;
+
+/**
+ * A keyframe as stored in a tour configuration file: the camera and segment
+ * duration without the session-local `id`, which is regenerated on load so
+ * reloaded keyframes never collide with each other or with existing rows.
+ */
+export type TourKeyframeData = Omit<TourKeyframe, "id">;
+
+/** The on-disk shape of a saved tour configuration. */
+export interface TourConfig {
+  type: string;
+  version: number;
+  /** Frames per second to sample when recording. */
+  fps: number;
+  keyframes: TourKeyframeData[];
+}
+
+/** Parsed and validated contents of a tour configuration file. */
+export interface ParsedTourConfig {
+  fps: number;
+  keyframes: TourKeyframeData[];
+}
+
+function clampNumber(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+/** Round to a fixed number of decimals, matching the capture precision. */
+function roundTo(value: number, digits: number): number {
+  return Number(value.toFixed(digits));
+}
+
+/**
+ * Normalize a bearing onto `(-180, 180]` so a hand-edited value like 270 maps
+ * to -90 (west) rather than being clipped to 180 (south) by a plain clamp.
+ */
+function normalizeBearing(bearing: number): number {
+  const mod = ((bearing % 360) + 360) % 360; // [0, 360)
+  return mod > 180 ? mod - 360 : mod; // (-180, 180]
+}
+
+/**
+ * Serialize a tour (its keyframes and frame rate) to a pretty-printed JSON
+ * string suitable for saving to a `.json` file and reloading later. The
+ * session-local keyframe ids are dropped; {@link parseTourConfig} regenerates
+ * them on load.
+ */
+export function serializeTourConfig(
+  keyframes: readonly TourKeyframe[],
+  fps: number,
+): string {
+  const config: TourConfig = {
+    type: TOUR_CONFIG_TYPE,
+    version: TOUR_CONFIG_VERSION,
+    fps: clampNumber(Math.round(fps), MIN_FPS, MAX_FPS),
+    // Drop the id; clamp the duration on write too (mirroring parseKeyframe) so
+    // save/load is symmetric and a programmatic caller can't persist an
+    // out-of-range value.
+    keyframes: keyframes.map(({ id: _id, durationMs, ...rest }) => ({
+      ...rest,
+      durationMs: clampNumber(
+        Math.round(durationMs),
+        MIN_SEGMENT_SECONDS * 1000,
+        MAX_SEGMENT_SECONDS * 1000,
+      ),
+    })),
+  };
+  return `${JSON.stringify(config, null, 2)}\n`;
+}
+
+/** Validate and normalize a single keyframe from a parsed config file. */
+function parseKeyframe(raw: unknown): TourKeyframeData {
+  if (!raw || typeof raw !== "object") {
+    throw new Error("Tour configuration has an invalid keyframe.");
+  }
+  const kf = raw as Record<string, unknown>;
+  const center = kf.center;
+  if (
+    !Array.isArray(center) ||
+    center.length !== 2 ||
+    !Number.isFinite(center[0]) ||
+    !Number.isFinite(center[1]) ||
+    // Longitude wrapping is left to MapLibre, but a latitude outside ±90 is not
+    // a real coordinate, so reject it with a meaningful error rather than
+    // letting MapLibre silently clip it.
+    Math.abs(center[1] as number) > 90
+  ) {
+    throw new Error("Tour configuration keyframe has an invalid center.");
+  }
+  const num = (value: unknown, fallback = 0): number =>
+    Number.isFinite(value) ? (value as number) : fallback;
+  const durationMs = clampNumber(
+    Math.round(num(kf.durationMs, DEFAULT_SEGMENT_SECONDS * 1000)),
+    MIN_SEGMENT_SECONDS * 1000,
+    MAX_SEGMENT_SECONDS * 1000,
+  );
+  // Clamp the camera to MapLibre's supported ranges so a hand-edited file can't
+  // push a keyframe outside what the map accepts; bearing is wrapped (not
+  // clamped) so a value past ±180 stays the same compass direction.
+  return {
+    center: [roundTo(center[0] as number, 6), roundTo(center[1] as number, 6)],
+    zoom: roundTo(clampNumber(num(kf.zoom), 0, MAX_ZOOM), 3),
+    pitch: roundTo(clampNumber(num(kf.pitch), 0, MAX_PITCH), 1),
+    bearing: roundTo(normalizeBearing(num(kf.bearing)), 1),
+    durationMs,
+  };
+}
+
+/**
+ * Parse a saved tour configuration file. Validates the marker, requires at
+ * least one keyframe, and clamps the frame rate and every segment duration into
+ * the supported range so a hand-edited or stale file can never push values
+ * outside what the controls allow. Throws an `Error` with a human-readable
+ * message on any structural problem; callers show a translated fallback.
+ */
+export function parseTourConfig(text: string): ParsedTourConfig {
+  // Reject an oversized file before JSON.parse so a pathological input can't be
+  // fully allocated just to be rejected by the later keyframe-count check.
+  if (text.length > MAX_CONFIG_TEXT_LENGTH) {
+    throw new Error("Tour configuration file is too large.");
+  }
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new Error("Tour configuration file is not valid JSON.");
+  }
+  if (!raw || typeof raw !== "object") {
+    throw new Error("Tour configuration file is not a tour.");
+  }
+  const obj = raw as Record<string, unknown>;
+  if (obj.type !== TOUR_CONFIG_TYPE) {
+    throw new Error("File is not a GeoLibre tour configuration.");
+  }
+  // Reject a file written by a newer, incompatible format so its data isn't
+  // silently misread. A missing version is accepted (hand-written/legacy files
+  // default to v1), but any present version we don't recognize is rejected: it
+  // must be an integer in [1, TOUR_CONFIG_VERSION], so a newer number, a value
+  // below 1 (0/-1), or a malformed non-number like "2" all fail.
+  if (
+    obj.version !== undefined &&
+    (typeof obj.version !== "number" ||
+      !Number.isInteger(obj.version) ||
+      obj.version < 1 ||
+      obj.version > TOUR_CONFIG_VERSION)
+  ) {
+    throw new Error(
+      `Tour configuration version ${String(obj.version)} is not supported (expected ${TOUR_CONFIG_VERSION}).`,
+    );
+  }
+  if (!Array.isArray(obj.keyframes) || obj.keyframes.length === 0) {
+    throw new Error("Tour configuration has no keyframes.");
+  }
+  if (obj.keyframes.length > MAX_KEYFRAMES) {
+    throw new Error(
+      `Tour configuration has too many keyframes (${obj.keyframes.length}; max ${MAX_KEYFRAMES}).`,
+    );
+  }
+  const fps = clampNumber(
+    Math.round(Number.isFinite(obj.fps) ? (obj.fps as number) : DEFAULT_FPS),
+    MIN_FPS,
+    MAX_FPS,
+  );
+  return { fps, keyframes: obj.keyframes.map(parseKeyframe) };
+}
+
+/** Raised when the browser cannot record the canvas (no MediaRecorder / codec). */
+export class TourRecordingUnsupportedError extends Error {
+  constructor(message = "Canvas recording is not supported in this browser.") {
+    super(message);
+    this.name = "TourRecordingUnsupportedError";
+  }
+}
+
+/** True when the current browser can record a canvas to WebM. */
+export function isTourRecordingSupported(): boolean {
+  return (
+    typeof MediaRecorder !== "undefined" &&
+    typeof HTMLCanvasElement !== "undefined" &&
+    typeof HTMLCanvasElement.prototype.captureStream === "function" &&
+    pickSupportedMimeType(TOUR_MIME_CANDIDATES, (t) =>
+      MediaRecorder.isTypeSupported(t),
+    ) !== null
+  );
+}
+
+export interface RecordTourOptions {
+  map: MapLibreMap;
+  keyframes: TourKeyframe[];
+  /** Frames per second sampled from the canvas. */
+  fps: number;
+  /** Aborts the tour early; the partial recording up to that point is kept. */
+  signal?: AbortSignal;
+  /** Reports progress in `[0, 1]` as each segment completes. */
+  onProgress?: (fraction: number) => void;
+}
+
+/** Resolve after `ms`, but immediately if the signal is already aborted. */
+function delay(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    if (signal?.aborted) {
+      resolve();
+      return;
+    }
+    const onAbort = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+/**
+ * Fly to one keyframe and resolve when the camera settles. Resolves on the
+ * map's `moveend`, with a timeout fallback in case it does not fire, and early
+ * if the tour is aborted (the abort handler calls `map.stop()`).
+ */
+function flyToKeyframe(
+  map: MapLibreMap,
+  kf: TourKeyframe,
+  signal?: AbortSignal,
+): Promise<void> {
+  return new Promise((resolve) => {
+    // Already aborted on entry (a stop between the loop's check and here): the
+    // map.stop() moveend has already fired, so resolve now rather than waiting
+    // out the timeout fallback.
+    if (signal?.aborted) {
+      resolve();
+      return;
+    }
+    let settled = false;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      map.off("moveend", finish);
+      clearTimeout(timer);
+      signal?.removeEventListener("abort", finish);
+      resolve();
+    };
+    // moveend can fail to fire if the move is interrupted; the timeout
+    // guarantees the segment always completes. The buffer scales with the
+    // duration so a throttled tab whose move settles slightly late doesn't trip
+    // the fallback before moveend fires (which would blend two animations).
+    const duration = Math.max(0, kf.durationMs);
+    const timer = setTimeout(finish, duration + Math.max(500, duration * 0.25));
+    map.once("moveend", finish);
+    signal?.addEventListener("abort", finish, { once: true });
+    map.flyTo({
+      center: kf.center,
+      zoom: kf.zoom,
+      pitch: kf.pitch,
+      bearing: kf.bearing,
+      duration: Math.max(0, kf.durationMs),
+      // Run the animation even when the OS requests reduced motion, otherwise
+      // flyTo would jump instantly and the recording would be a slideshow.
+      essential: true,
+    });
+  });
+}
+
+/** MapLibre interaction handlers disabled for the duration of a recording. */
+const INTERACTION_HANDLERS = [
+  "dragPan",
+  "scrollZoom",
+  "boxZoom",
+  "dragRotate",
+  "keyboard",
+  "doubleClickZoom",
+  "touchZoomRotate",
+  "touchPitch",
+] as const;
+
+/**
+ * Disable user map interaction while recording so a stray scroll or drag cannot
+ * interrupt the flyTo animation. Returns a function that restores each handler
+ * to the enabled state it had before.
+ */
+function freezeMapInteractions(map: MapLibreMap): () => void {
+  const handlers = INTERACTION_HANDLERS.map((key) => map[key]);
+  const wasEnabled = handlers.map((handler) => handler.isEnabled());
+  for (const handler of handlers) handler.disable();
+  return () => {
+    handlers.forEach((handler, i) => {
+      if (wasEnabled[i]) handler.enable();
+    });
+  };
+}
+
+/**
+ * Record an animated camera tour and resolve with a WebM blob.
+ *
+ * Throws {@link TourRecordingUnsupportedError} when the browser cannot record
+ * the canvas, or a plain `Error` when fewer than two keyframes are supplied.
+ */
+export async function recordTour({
+  map,
+  keyframes,
+  fps,
+  signal,
+  onProgress,
+}: RecordTourOptions): Promise<Blob> {
+  if (keyframes.length < 2) {
+    throw new Error("A tour needs at least two keyframes.");
+  }
+  const mimeType = pickSupportedMimeType(TOUR_MIME_CANDIDATES, (t) =>
+    typeof MediaRecorder !== "undefined" && MediaRecorder.isTypeSupported(t),
+  );
+  // mimeType is null when MediaRecorder is undefined (the callback returns false
+  // for every candidate), so this also covers the no-MediaRecorder case.
+  if (!mimeType) {
+    throw new TourRecordingUnsupportedError();
+  }
+
+  const canvas = map.getCanvas();
+  if (typeof canvas.captureStream !== "function") {
+    throw new TourRecordingUnsupportedError();
+  }
+
+  const stream = canvas.captureStream(fps);
+  let recorder: MediaRecorder;
+  try {
+    recorder = new MediaRecorder(stream, { mimeType });
+  } catch {
+    // The constructor can still reject a codec that isTypeSupported accepted;
+    // stop the capture so it isn't leaked when we never reach the finally below,
+    // and report it as unsupported so the dialog shows the right message.
+    for (const track of stream.getTracks()) track.stop();
+    throw new TourRecordingUnsupportedError();
+  }
+
+  // Aborting interrupts the in-flight camera move so the tour stops promptly
+  // instead of finishing the current segment. Registered only after the
+  // recorder is constructed, so a setup failure above does not leave a stale
+  // map.stop() listener attached to the signal.
+  const stopOnAbort = () => map.stop();
+  signal?.addEventListener("abort", stopOnAbort, { once: true });
+
+  const chunks: Blob[] = [];
+  recorder.ondataavailable = (event) => {
+    if (event.data && event.data.size > 0) chunks.push(event.data);
+  };
+
+  // Set when the recorder errors mid-tour so the animation loop breaks early
+  // instead of flying through the rest of the keyframes after the recording has
+  // already failed.
+  let recorderFailed = false;
+  const finished = new Promise<Blob>((resolve, reject) => {
+    recorder.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
+    recorder.onerror = (event) => {
+      // Surface the browser's own diagnosis (e.g. SecurityError) rather than a
+      // generic message, so a field failure is debuggable.
+      const cause = (event as Event & { error?: DOMException }).error;
+      recorderFailed = true;
+      map.stop(); // halt the in-flight move so the loop stops promptly
+      reject(
+        new Error(`Recording failed: ${cause?.message ?? "unknown error"}`, {
+          cause,
+        }),
+      );
+    };
+  });
+
+  // Pump repaints for the whole recording so the captured stream keeps getting
+  // fresh frames even during the still holds (a paused canvas emits nothing).
+  // The same loop drives progress from elapsed wall-clock against the planned
+  // tour length, so it advances smoothly (including the lone segment of a
+  // two-keyframe tour) rather than jumping at segment boundaries. Progress is
+  // throttled to whole-percent changes to avoid a re-render every frame.
+  const totalMs = estimateTourDurationMs(keyframes);
+  let startedAt = 0;
+  let lastPercent = -1;
+  let rafId = 0;
+  const pump = () => {
+    map.triggerRepaint();
+    if (startedAt && totalMs > 0) {
+      const percent = Math.min(
+        100,
+        Math.round(((performance.now() - startedAt) / totalMs) * 100),
+      );
+      if (percent !== lastPercent) {
+        lastPercent = percent;
+        onProgress?.(percent / 100);
+      }
+    }
+    rafId = requestAnimationFrame(pump);
+  };
+
+  // Freeze user interaction so a stray scroll or drag can't interrupt the flyTo
+  // (which would fire an early moveend and start the next segment from the wrong
+  // camera). Restored in the finally below.
+  let restoreInteractions = () => {};
+  try {
+    restoreInteractions = freezeMapInteractions(map);
+    // Park on the first keyframe before the recorder starts so the opening
+    // frame is the intended view, not wherever the user left the map.
+    const first = keyframes[0];
+    map.jumpTo({
+      center: first.center,
+      zoom: first.zoom,
+      pitch: first.pitch,
+      bearing: first.bearing,
+    });
+
+    // Flush encoded chunks every second so memory stays flat over long tours
+    // instead of buffering the whole video until stop(). Start the recorder
+    // before the progress pump so the elapsed clock tracks actual capture.
+    recorder.start(1000);
+    startedAt = performance.now();
+    rafId = requestAnimationFrame(pump);
+    await delay(START_HOLD_MS, signal);
+
+    for (let i = 1; i < keyframes.length; i++) {
+      if (signal?.aborted || recorderFailed) break;
+      await flyToKeyframe(map, keyframes[i], signal);
+    }
+
+    if (!signal?.aborted && !recorderFailed) {
+      await delay(END_HOLD_MS, signal);
+      onProgress?.(1);
+    }
+  } finally {
+    restoreInteractions();
+    cancelAnimationFrame(rafId);
+    if (recorder.state !== "inactive") recorder.stop();
+    signal?.removeEventListener("abort", stopOnAbort);
+    // recorder.stop() finalizes the file but does not stop the canvas capture,
+    // so end the stream's tracks to release it.
+    for (const track of stream.getTracks()) track.stop();
+  }
+
+  // Guard against a browser that never fires onstop (a page-unload race, a
+  // torn-down stream) leaving this await hung and the dialog stuck "saving".
+  const timeout = new Promise<never>((_, reject) => {
+    const timer = setTimeout(
+      () => reject(new Error("Recording timed out waiting for the encoder.")),
+      STOP_TIMEOUT_MS,
+    );
+    void finished.then(
+      () => clearTimeout(timer),
+      () => clearTimeout(timer),
+    );
+  });
+  return await Promise.race([finished, timeout]);
+}

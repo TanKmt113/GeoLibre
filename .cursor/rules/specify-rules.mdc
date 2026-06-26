@@ -1,0 +1,16 @@
+---
+alwaysApply: true
+---
+
+<!-- SPECKIT START -->
+For additional context about technologies to be used, project structure,
+shell commands, and other important information, read the current plan:
+`specs/001-webgis-foundation/plan.md`
+
+Quick reference:
+- **App**: `apps/geolibre-survey` (to be scaffolded)
+- **Packages**: `@survey/core`, `@survey/ui`, `@survey/map`, `@survey/workers`, `@survey/wasm`, `@survey/plugins`
+- **Spec**: `specs/001-webgis-foundation/spec.md`
+- **Contracts**: `specs/001-webgis-foundation/contracts/`
+- **Branch**: `001-webgis-foundation`
+<!-- SPECKIT END -->
