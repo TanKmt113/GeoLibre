@@ -1,0 +1,28 @@
+{
+  "type": "Topology",
+  "objects": {
+    "regions": {
+      "type": "GeometryCollection",
+      "geometries": [
+        {
+          "type": "Polygon",
+          "arcs": [[0]],
+          "properties": { "name": "Region A" }
+        }
+      ]
+    }
+  },
+  "arcs": [
+    [
+      [10582000, 2102000],
+      [10586000, 2102000],
+      [10586000, 2105000],
+      [10582000, 2105000],
+      [10582000, 2102000]
+    ]
+  ],
+  "transform": {
+    "scale": [0.00001, 0.00001],
+    "translate": [105.82, 21.02]
+  }
+}

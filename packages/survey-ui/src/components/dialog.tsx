@@ -1,5 +1,6 @@
 import clsx from "clsx";
 import type { HTMLAttributes, ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 export interface DialogProps {
   open: boolean;
@@ -7,37 +8,52 @@ export interface DialogProps {
   children: ReactNode;
   onClose: () => void;
   footer?: ReactNode;
+  testId?: string;
+  wide?: boolean;
 }
 
-export function Dialog({ open, title, children, onClose, footer }: DialogProps) {
+export function Dialog({
+  open,
+  title,
+  children,
+  onClose,
+  footer,
+  testId,
+  wide,
+}: DialogProps) {
   if (!open) return null;
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+  return createPortal(
+    <div
+      className="survey-dialog-backdrop"
+      onClick={onClose}
+      role="presentation"
+    >
       <div
         role="dialog"
         aria-modal
-        className="w-full max-w-md rounded-lg border border-[var(--survey-border)] bg-[var(--survey-surface)] shadow-lg"
+        aria-labelledby="survey-dialog-title"
+        data-testid={testId}
+        className={clsx("survey-dialog-panel", wide && "survey-dialog-panel--wide")}
+        onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-[var(--survey-border)] px-4 py-3">
-          <h2 className="text-sm font-semibold text-[var(--survey-text)]">
+        <div className="survey-dialog-header">
+          <h2 id="survey-dialog-title" className="survey-dialog-title">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="text-[var(--survey-text-muted)] hover:text-[var(--survey-text)]"
+            className="survey-dialog-close"
+            aria-label="Close"
           >
             ✕
           </button>
         </div>
-        <div className="p-4">{children}</div>
-        {footer && (
-          <div className="flex justify-end gap-2 border-t border-[var(--survey-border)] px-4 py-3">
-            {footer}
-          </div>
-        )}
+        <div className="survey-dialog-body">{children}</div>
+        {footer && <div className="survey-dialog-footer">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

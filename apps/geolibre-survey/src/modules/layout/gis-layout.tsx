@@ -1,6 +1,11 @@
+import { ImportFileHost } from "@/modules/import/import-file-host";
+import { ImportPreviewDialog } from "@/modules/import/import-preview-dialog";
+import { ImportStatusOverlay } from "@/modules/import/import-status-overlay";
+import { useImportEvents } from "@/modules/import/use-import-events";
 import { PropertyPanel } from "@/modules/layout/property-panel";
 import { SurveyToolbar } from "@/modules/layout/toolbar";
 import { SurveyStatusBar } from "@/modules/layout/status-bar";
+import { AttributeTable } from "@/modules/attribute/attribute-table";
 import { LayerPanel } from "@/modules/layer/layer-panel";
 import { MapCanvas } from "@/modules/map/map-canvas";
 import { ToastProvider } from "@/modules/notifications/toast-provider";
@@ -11,15 +16,22 @@ import {
   PanelGroup,
   PanelResizeHandle,
 } from "react-resizable-panels";
-import { useProjectStore } from "@survey/core";
+import { useAttributeStore, useProjectStore } from "@survey/core";
 import { useViewportGuard } from "@/modules/layout/use-viewport-guard";
 
 export function GisLayout() {
   const dockLayout = useProjectStore((s) => s.dockLayout);
+  const projectId = useProjectStore((s) => s.id);
+  const attributeOpen = useAttributeStore((s) => s.layerId !== null);
   useViewportGuard();
+  useImportEvents();
 
   return (
     <Dock className="h-full">
+      <ImportFileHost />
+      <ImportStatusOverlay />
+      <ImportPreviewDialog />
+      <ToastProvider />
       <SurveyToolbar />
       <div className="flex min-h-0 flex-1 flex-col">
         <PanelGroup direction="horizontal" className="min-h-0 flex-1">
@@ -34,18 +46,29 @@ export function GisLayout() {
                   <LayerPanel />
                 </DockPanel>
               </ResizePanel>
-              <PanelResizeHandle className="w-1 bg-[var(--survey-border)]" />
+              <PanelResizeHandle className="survey-resize-handle w-1" />
             </>
           )}
           <ResizePanel minSize={30}>
-            <DockPanel className="relative">
-              <MapCanvas />
-              <ToastProvider />
-            </DockPanel>
+            <PanelGroup direction="vertical" className="min-h-0 h-full">
+              <ResizePanel minSize={40} defaultSize={attributeOpen ? 70 : 100}>
+                <DockPanel className="relative h-full">
+                  <MapCanvas key={projectId ?? "no-project"} />
+                </DockPanel>
+              </ResizePanel>
+              {attributeOpen && (
+                <>
+                  <PanelResizeHandle className="survey-resize-handle h-1" />
+                  <ResizePanel defaultSize={30} minSize={15}>
+                    <AttributeTable />
+                  </ResizePanel>
+                </>
+              )}
+            </PanelGroup>
           </ResizePanel>
           {!dockLayout.rightPanel.collapsed && (
             <>
-              <PanelResizeHandle className="w-1 bg-[var(--survey-border)]" />
+              <PanelResizeHandle className="survey-resize-handle w-1" />
               <ResizePanel defaultSize={22} minSize={15} className="min-w-[200px]">
                 <DockPanel>
                   <div className="flex h-full flex-col">

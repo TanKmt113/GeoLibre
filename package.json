@@ -17,7 +17,7 @@
     "dev": "npm run dev -w geolibre-desktop",
     "dev:survey": "npm run dev -w geolibre-survey",
     "build:survey": "npm run build -w geolibre-survey",
-    "test:survey": "node --import tsx --test tests/survey/*.test.ts",
+    "test:survey": "node --import tsx --test 'tests/survey/**/*.test.ts'",
     "test:e2e:survey": "playwright test -c playwright.survey.config.ts",
     "build": "npm run build -w geolibre-desktop",
     "build:jupyterlite": "node scripts/build-jupyterlite.mjs",

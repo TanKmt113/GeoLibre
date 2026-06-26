@@ -1,0 +1,101 @@
+import { create } from "zustand";
+import type { GeoFeature, VectorLayerData } from "../types/features.js";
+
+const CHUNK_SIZE = 5000;
+
+function buildIndex(chunks: GeoFeature[][]): Map<string, { chunk: number; offset: number }> {
+  const index = new Map<string, { chunk: number; offset: number }>();
+  chunks.forEach((chunk, ci) => {
+    chunk.forEach((f, oi) => index.set(f.id, { chunk: ci, offset: oi }));
+  });
+  return index;
+}
+
+export interface FeatureStoreState {
+  layers: Map<string, VectorLayerData>;
+  setLayerData: (layerId: string, features: GeoFeature[]) => void;
+  getLayerData: (layerId: string) => VectorLayerData | undefined;
+  getFeature: (layerId: string, featureId: string) => GeoFeature | undefined;
+  updateFeatureProperty: (
+    layerId: string,
+    featureId: string,
+    key: string,
+    value: unknown,
+  ) => void;
+  removeLayerData: (layerId: string) => void;
+  getFeaturePage: (
+    layerId: string,
+    offset: number,
+    limit: number,
+  ) => GeoFeature[];
+}
+
+function chunkFeatures(features: GeoFeature[]): GeoFeature[][] {
+  const chunks: GeoFeature[][] = [];
+  for (let i = 0; i < features.length; i += CHUNK_SIZE) {
+    chunks.push(features.slice(i, i + CHUNK_SIZE));
+  }
+  return chunks.length ? chunks : [[]];
+}
+
+export const useFeatureStore = create<FeatureStoreState>()((set, get) => ({
+  layers: new Map(),
+
+  setLayerData: (layerId, features) => {
+    const tagged = features.map((f) => ({ ...f, layerId }));
+    const chunks = chunkFeatures(tagged);
+    set((s) => {
+      const layers = new Map(s.layers);
+      layers.set(layerId, {
+        layerId,
+        chunks,
+        revision: (layers.get(layerId)?.revision ?? 0) + 1,
+      });
+      return { layers };
+    });
+  },
+
+  getLayerData: (layerId) => get().layers.get(layerId),
+
+  getFeature: (layerId, featureId) => {
+    const data = get().layers.get(layerId);
+    if (!data) return undefined;
+    const loc = buildIndex(data.chunks).get(featureId);
+    if (!loc) return undefined;
+    return data.chunks[loc.chunk]?.[loc.offset];
+  },
+
+  updateFeatureProperty: (layerId, featureId, key, value) => {
+    set((s) => {
+      const data = s.layers.get(layerId);
+      if (!data) return s;
+      const layers = new Map(s.layers);
+      const chunks = data.chunks.map((c) => [...c]);
+      for (const chunk of chunks) {
+        const f = chunk.find((x) => x.id === featureId);
+        if (f) {
+          f.properties = { ...f.properties, [key]: value };
+          break;
+        }
+      }
+      layers.set(layerId, { ...data, chunks, revision: data.revision + 1 });
+      return { layers };
+    });
+  },
+
+  removeLayerData: (layerId) => {
+    set((s) => {
+      const layers = new Map(s.layers);
+      layers.delete(layerId);
+      return { layers };
+    });
+  },
+
+  getFeaturePage: (layerId, offset, limit) => {
+    const data = get().layers.get(layerId);
+    if (!data) return [];
+    const flat: GeoFeature[] = [];
+    for (const chunk of data.chunks) flat.push(...chunk);
+    return flat.slice(offset, offset + limit);
+  },
+}));

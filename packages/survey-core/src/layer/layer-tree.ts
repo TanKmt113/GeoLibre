@@ -5,7 +5,7 @@ export function validateLayerTree(layers: LayerNode[]): boolean {
   const ids = new Set(layers.map((l) => l.id));
   for (const layer of layers) {
     if (layer.parentId && !ids.has(layer.parentId)) return false;
-    if (layer.type === "group") {
+    if (layer.type === "group" || layer.type === "folder") {
       for (const childId of layer.children) {
         if (!ids.has(childId)) return false;
       }
@@ -44,8 +44,8 @@ export function createDefaultLayer(
     order,
     metadata: {},
   };
-  if (type === "group") {
-    return { ...base, type: "group", children: [] };
+  if (type === "group" || type === "folder") {
+    return { ...base, type, children: [] };
   }
   return base;
 }
@@ -71,7 +71,7 @@ export function removeLayerFromTree(
   return layers
     .filter((l) => l.id !== layerId)
     .map((l) => {
-      if (l.type === "group") {
+      if (l.type === "group" || l.type === "folder") {
         return {
           ...l,
           children: l.children.filter((id: string) => id !== layerId),

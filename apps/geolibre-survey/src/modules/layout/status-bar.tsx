@@ -9,9 +9,11 @@ export function SurveyStatusBar() {
   return (
     <StatusBar
       left={
-        pointerCoords
-          ? `${t("status.coords")}: ${pointerCoords[0].toFixed(5)}, ${pointerCoords[1].toFixed(5)}`
-          : "—"
+        <span className="font-mono">
+          {pointerCoords
+            ? `${t("status.coords")}: ${pointerCoords[0].toFixed(5)}, ${pointerCoords[1].toFixed(5)}`
+            : "—"}
+        </span>
       }
       right={t("status.scale")}
     />

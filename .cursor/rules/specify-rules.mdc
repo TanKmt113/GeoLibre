@@ -5,12 +5,13 @@ alwaysApply: true
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan:
-`specs/001-webgis-foundation/plan.md`
+`specs/002-data-import-layer/plan.md`
 
 Quick reference:
-- **App**: `apps/geolibre-survey` (to be scaffolded)
-- **Packages**: `@survey/core`, `@survey/ui`, `@survey/map`, `@survey/workers`, `@survey/wasm`, `@survey/plugins`
-- **Spec**: `specs/001-webgis-foundation/spec.md`
-- **Contracts**: `specs/001-webgis-foundation/contracts/`
-- **Branch**: `001-webgis-foundation`
+- **App**: `apps/geolibre-survey`
+- **Packages**: `@survey/core`, `@survey/ui`, `@survey/map`, `@survey/workers`, `@survey/wasm`, `@survey/plugins`, `@survey/import` (new Phase 2)
+- **Spec**: `specs/002-data-import-layer/spec.md`
+- **Contracts**: `specs/002-data-import-layer/contracts/`
+- **Sample data**: `sample-data/survey/`
+- **Branch**: `002-data-import-layer`
 <!-- SPECKIT END -->

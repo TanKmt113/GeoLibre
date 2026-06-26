@@ -16,6 +16,14 @@ export interface SurveyEventMap {
     result?: unknown;
     error?: string;
   };
+  "import.started": { jobId: string; fileName: string; formatId: string };
+  "import.progress": { jobId: string; percent: number; stage?: string };
+  "import.previewReady": { jobId: string };
+  "import.completed": { jobId: string; layerId: string };
+  "import.failed": { jobId: string; code: string; message: string };
+  "import.cancelled": { jobId: string };
+  "map.fitBounds": { bounds: [number, number, number, number] };
+  "feature.selected": { layerId: string; featureIds: string[] };
 }
 
 export type SurveyEventType = keyof SurveyEventMap;

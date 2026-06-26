@@ -1,0 +1,17 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "name": "Road A" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [105.82, 21.02],
+          [105.84, 21.03],
+          [105.86, 21.05]
+        ]
+      }
+    }
+  ]
+}

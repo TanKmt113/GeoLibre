@@ -1,0 +1,21 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "name": "Zone A" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [105.83, 21.02],
+            [105.85, 21.02],
+            [105.85, 21.04],
+            [105.83, 21.04],
+            [105.83, 21.02]
+          ]
+        ]
+      }
+    }
+  ]
+}

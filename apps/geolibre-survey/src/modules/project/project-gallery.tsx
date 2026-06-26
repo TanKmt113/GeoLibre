@@ -1,4 +1,8 @@
-import { DEFAULT_MAP_VIEW } from "@survey/core";
+import {
+  DEFAULT_DOCK_LAYOUT,
+  DEFAULT_MAP_VIEW,
+  DEFAULT_PROJECT_SETTINGS,
+} from "@survey/core";
 import { ProjectRepository, serializeProject } from "@survey/core";
 import { Button, Dialog } from "@survey/ui";
 import { useState } from "react";
@@ -24,6 +28,8 @@ export function ProjectGallery() {
       description: "",
       layers: [],
       mapView: DEFAULT_MAP_VIEW,
+      settings: DEFAULT_PROJECT_SETTINGS,
+      dockLayout: DEFAULT_DOCK_LAYOUT,
     });
     repo.save(record);
     refresh();
@@ -32,8 +38,13 @@ export function ProjectGallery() {
   };
 
   return (
-    <div className="mx-auto max-w-2xl p-8" data-testid="project-gallery">
-      <h1 className="mb-6 text-2xl font-semibold">{t("app.title")}</h1>
+    <div className="mx-auto flex min-h-full max-w-2xl flex-col justify-center p-8" data-testid="project-gallery">
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold tracking-tight">{t("app.title")}</h1>
+        <p className="mt-1 text-sm text-[var(--survey-text-muted)]">
+          Web GIS workspace for survey data
+        </p>
+      </div>
       <Button variant="primary" onClick={() => setOpen(true)} data-testid="project-new-btn">
         {t("project.new")}
       </Button>
@@ -41,7 +52,7 @@ export function ProjectGallery() {
         {projects.map((p) => (
           <li
             key={p.id}
-            className="flex items-center justify-between rounded border border-[var(--survey-border)] bg-[var(--survey-surface)] px-4 py-3"
+            className="flex items-center justify-between rounded-lg border border-[var(--survey-border)] bg-[var(--survey-surface)] px-4 py-3 shadow-sm transition-shadow hover:shadow-md"
           >
             <div>
               <div className="font-medium">{p.name}</div>
@@ -71,7 +82,7 @@ export function ProjectGallery() {
         <label className="block text-sm">
           {t("project.name")}
           <input
-            className="mt-1 w-full rounded border border-[var(--survey-border)] px-2 py-1"
+            className="mt-1 w-full rounded-md border border-[var(--survey-border)] bg-[var(--survey-surface)] px-3 py-2 text-sm shadow-sm focus:outline focus:outline-2 focus:outline-offset-1 focus:outline-[var(--survey-primary)]"
             value={name}
             onChange={(e) => setName(e.target.value)}
             data-testid="project-name-input"

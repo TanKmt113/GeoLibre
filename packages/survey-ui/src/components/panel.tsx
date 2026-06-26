@@ -26,8 +26,8 @@ export function Panel({
       {...props}
     >
       {title && (
-        <div className="flex items-center justify-between border-b border-[var(--survey-border)] bg-[var(--survey-panel-header)] px-2 py-1.5">
-          <span className="text-sm font-medium text-[var(--survey-text)]">
+        <div className="flex items-center justify-between border-b border-[var(--survey-border)] bg-[var(--survey-panel-header)] px-3 py-2">
+          <span className="text-xs font-semibold uppercase tracking-wide text-[var(--survey-text)]">
             {title}
           </span>
           <div className="flex items-center gap-1">

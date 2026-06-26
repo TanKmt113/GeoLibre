@@ -62,14 +62,18 @@ export function serializeProject(state: {
 }
 
 export function deserializeProject(record: ProjectRecord): ProjectRecord {
-  if (record.schemaVersion !== SCHEMA) {
+  const version = record.schemaVersion ?? "1.0.0";
+  if (version !== SCHEMA && version !== "1.0.0") {
     throw new Error(`Unsupported schema: ${record.schemaVersion}`);
   }
+  const migrated =
+    version === "1.0.0" ? { ...record, schemaVersion: SCHEMA } : record;
   return {
-    ...record,
-    settings: { ...DEFAULT_PROJECT_SETTINGS, ...record.settings },
-    dockLayout: { ...DEFAULT_DOCK_LAYOUT, ...record.dockLayout },
-    mapView: { ...DEFAULT_MAP_VIEW, ...record.mapView },
+    ...migrated,
+    schemaVersion: SCHEMA,
+    settings: { ...DEFAULT_PROJECT_SETTINGS, ...migrated.settings },
+    dockLayout: { ...DEFAULT_DOCK_LAYOUT, ...migrated.dockLayout },
+    mapView: { ...DEFAULT_MAP_VIEW, ...migrated.mapView },
   };
 }
 

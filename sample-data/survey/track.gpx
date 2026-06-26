@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="GeoLibre Survey">
+  <metadata>
+    <name>track</name>
+  </metadata>
+  <trk>
+    <name>Survey track</name>
+    <trkseg>
+      <trkpt lat="21.0278" lon="105.8342"><ele>12</ele></trkpt>
+      <trkpt lat="21.0320" lon="105.8400"><ele>13</ele></trkpt>
+      <trkpt lat="21.0400" lon="105.8500"><ele>14</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

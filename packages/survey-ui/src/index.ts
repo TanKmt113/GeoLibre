@@ -1,4 +1,7 @@
 export { Button } from "./components/button.js";
+export { IconButton } from "./components/icon-button.js";
+export { ButtonGroup, ButtonGroupItem, ToolbarDivider } from "./components/button-group.js";
+export { FieldRow, InspectorSection, SectionTitle } from "./components/field-row.js";
 export { Panel } from "./components/panel.js";
 export { Toolbar } from "./components/toolbar.js";
 export { Dock, DockPanel } from "./components/dock.js";

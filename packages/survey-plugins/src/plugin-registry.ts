@@ -1,4 +1,4 @@
-import type { CommandBus, EventBus, SurveyEventMap } from "@survey/core";
+import type { CommandBus, EventBus, ImporterRegistration, SurveyEventMap } from "@survey/core";
 import type {
   CommandRegistration,
   ContextMenuRegistration,
@@ -23,6 +23,7 @@ export class PluginRegistry {
     toolbarButtons: ToolbarButtonRegistration[];
     contextMenuItems: ContextMenuRegistration[];
     commands: CommandRegistration[];
+    importers: ImporterRegistration[];
   } = {
     modules: [],
     tools: [],
@@ -31,6 +32,7 @@ export class PluginRegistry {
     toolbarButtons: [],
     contextMenuItems: [],
     commands: [],
+    importers: [],
   };
   private unsubs = new Map<string, Unsub[]>();
   private listeners = new Set<() => void>();
@@ -56,6 +58,7 @@ export class PluginRegistry {
   }
 
   async activate(plugin: SurveyPlugin): Promise<void> {
+    if (this.plugins.has(plugin.id)) return;
     const ctx = this.createContext(plugin.id);
     try {
       await plugin.activate(ctx);
@@ -147,6 +150,15 @@ export class PluginRegistry {
         return () => {
           this.contributions.commands = this.contributions.commands.filter(
             (x) => x.type !== c.type,
+          );
+        };
+      },
+      registerImporter: (imp) => {
+        this.contributions.importers.push(imp);
+        this.notify();
+        return () => {
+          this.contributions.importers = this.contributions.importers.filter(
+            (x) => x.id !== imp.id,
           );
         };
       },

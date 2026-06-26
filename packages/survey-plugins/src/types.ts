@@ -1,4 +1,4 @@
-import type { CommandBus, EventBus, SurveyEventMap } from "@survey/core";
+import type { CommandBus, EventBus, SurveyEventMap, ImporterRegistration } from "@survey/core";
 import type { ComponentType, ReactNode } from "react";
 
 export interface PluginContext {
@@ -9,6 +9,7 @@ export interface PluginContext {
   registerToolbarButton: (button: ToolbarButtonRegistration) => () => void;
   registerContextMenuItem: (item: ContextMenuRegistration) => () => void;
   registerCommand: (command: CommandRegistration) => () => void;
+  registerImporter: (importer: ImporterRegistration) => () => void;
   bus: EventBus<SurveyEventMap>;
   commands: CommandBus;
 }
@@ -76,4 +77,5 @@ export interface PluginContributions {
   toolbarButtons: ToolbarButtonRegistration[];
   contextMenuItems: ContextMenuRegistration[];
   commands: CommandRegistration[];
+  importers: ImporterRegistration[];
 }

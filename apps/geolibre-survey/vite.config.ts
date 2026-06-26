@@ -25,6 +25,8 @@ export default defineConfig({
       "@survey/workers": path.resolve(__dirname, "../../packages/survey-workers/src/index.ts"),
       "@survey/wasm": path.resolve(__dirname, "../../packages/survey-wasm/src/index.ts"),
       "@survey/plugins": path.resolve(__dirname, "../../packages/survey-plugins/src/index.ts"),
+      "@survey/import/worker": path.resolve(__dirname, "../../packages/survey-import/src/worker-entry.ts"),
+      "@survey/import": path.resolve(__dirname, "../../packages/survey-import/src/index.ts"),
     },
   },
   server: {

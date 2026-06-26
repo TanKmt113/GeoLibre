@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>boundary</name>
+    <Placemark>
+      <name>Survey boundary</name>
+      <Polygon>
+        <outerBoundaryIs>
+          <LinearRing>
+            <coordinates>
+              105.8200,21.0200,0
+              105.8600,21.0200,0
+              105.8600,21.0500,0
+              105.8200,21.0500,0
+              105.8200,21.0200,0
+            </coordinates>
+          </LinearRing>
+        </outerBoundaryIs>
+      </Polygon>
+    </Placemark>
+  </Document>
+</kml>

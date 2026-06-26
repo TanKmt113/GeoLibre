@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@source "../../../packages/survey-ui/src";
+@source "../../../packages/survey-map/src";
 @import "../../../packages/survey-ui/src/tokens.css";
 
 html,
@@ -10,6 +12,7 @@ body,
 
 body {
   font-family:
+    "Inter",
     system-ui,
     -apple-system,
     Segoe UI,
@@ -17,6 +20,7 @@ body {
     sans-serif;
   background: var(--survey-bg);
   color: var(--survey-text);
+  -webkit-font-smoothing: antialiased;
 }
 
 .maplibregl-map {

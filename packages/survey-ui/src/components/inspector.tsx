@@ -22,12 +22,12 @@ export function Inspector({
       )}
       {...props}
     >
-      <div className="border-b border-[var(--survey-border)] bg-[var(--survey-panel-header)] px-3 py-2 font-medium">
+      <div className="border-b border-[var(--survey-border)] bg-[var(--survey-panel-header)] px-3 py-2 text-xs font-semibold uppercase tracking-wide">
         {title}
       </div>
       <div className="flex-1 overflow-auto p-3">
         {children ?? (
-          <p className="text-[var(--survey-text-muted)]">{emptyMessage}</p>
+          <p className="text-sm text-[var(--survey-text-muted)]">{emptyMessage}</p>
         )}
       </div>
     </div>

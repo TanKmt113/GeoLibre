@@ -1,11 +1,18 @@
+import { ImportToolbarButton } from "@/modules/import/import-toolbar-button";
+import { SelectionToolbar } from "@/modules/selection/selection-toolbar";
 import { useSurveyServices } from "@/core/providers";
 import { SettingsDialog } from "@/modules/settings/settings-dialog";
 import { useNotificationStore } from "@survey/core";
-import { Button, Toolbar } from "@survey/ui";
+import { Button, Toolbar, ToolbarDivider } from "@survey/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router-dom";
 import { useProjectActions } from "@/modules/project/use-project-actions";
+
+function shortId(id: string | undefined): string {
+  if (!id) return "—";
+  return id.length > 12 ? `${id.slice(0, 8)}…` : id;
+}
 
 export function SurveyToolbar() {
   const { t } = useTranslation();
@@ -25,7 +32,12 @@ export function SurveyToolbar() {
   };
 
   useEffect(() => {
-    const id = setInterval(refreshStacks, 300);
+    const syncStacks = () => {
+      setCanUndo(commands.canUndo());
+      setCanRedo(commands.canRedo());
+    };
+    syncStacks();
+    const id = window.setInterval(syncStacks, 500);
     return () => clearInterval(id);
   }, [commands]);
 
@@ -34,9 +46,10 @@ export function SurveyToolbar() {
       <Toolbar
         left={
           <>
-            <Button size="sm" onClick={() => navigate("/")}>
+            <Button size="sm" variant="ghost" onClick={() => navigate("/")}>
               {t("project.gallery")}
             </Button>
+            <ToolbarDivider />
             <Button size="sm" onClick={() => void saveProject()}>
               {t("project.save")}
             </Button>
@@ -49,31 +62,40 @@ export function SurveyToolbar() {
             >
               {t("project.close")}
             </Button>
+            <ToolbarDivider />
+            <ImportToolbarButton />
           </>
         }
-        center={<span className="text-sm font-medium">{projectId}</span>}
+        center={
+          <div className="flex items-center gap-3">
+            <span className="survey-badge" title={projectId}>
+              {shortId(projectId)}
+            </span>
+            <SelectionToolbar />
+          </div>
+        }
         right={
           <>
             <Button
               size="sm"
+              variant="ghost"
               disabled={!canUndo}
-              onClick={() => {
-                void commands.undo().then(refreshStacks);
-              }}
+              onClick={() => void commands.undo().then(refreshStacks)}
             >
               {t("toolbar.undo")}
             </Button>
             <Button
               size="sm"
+              variant="ghost"
               disabled={!canRedo}
-              onClick={() => {
-                void commands.redo().then(refreshStacks);
-              }}
+              onClick={() => void commands.redo().then(refreshStacks)}
             >
               {t("toolbar.redo")}
             </Button>
+            <ToolbarDivider />
             <Button
               size="sm"
+              variant="ghost"
               onClick={() => {
                 void workers.run("raster", { demo: true }).then(() => {
                   addToast("Worker completed", "success");
@@ -86,6 +108,7 @@ export function SurveyToolbar() {
               <Button
                 key={btn.id}
                 size="sm"
+                variant="ghost"
                 onClick={btn.onClick}
                 data-testid={`plugin-toolbar-${btn.id}`}
               >

@@ -1,5 +1,7 @@
+import { LayerMetadataPanel } from "@/modules/layer/layer-metadata-panel";
+import { LayerStylePanel } from "@/modules/layer/layer-style-panel";
 import { useAppStore, useProjectStore } from "@survey/core";
-import { Inspector } from "@survey/ui";
+import { FieldRow, Inspector, InspectorSection } from "@survey/ui";
 import { useTranslation } from "react-i18next";
 
 export function PropertyPanel() {
@@ -20,28 +22,24 @@ export function PropertyPanel() {
 
   return (
     <Inspector title={t("property.title")}>
-      <dl className="space-y-2 text-sm">
-        <div>
-          <dt className="text-[var(--survey-text-muted)]">ID</dt>
-          <dd className="font-mono text-xs">{layer.id}</dd>
-        </div>
-        <div>
-          <dt className="text-[var(--survey-text-muted)]">Name</dt>
-          <dd>{layer.name}</dd>
-        </div>
-        <div>
-          <dt className="text-[var(--survey-text-muted)]">Type</dt>
-          <dd>{layer.type}</dd>
-        </div>
-        <div>
-          <dt className="text-[var(--survey-text-muted)]">Visible</dt>
-          <dd>{layer.visible ? "Yes" : "No"}</dd>
-        </div>
-        <div>
-          <dt className="text-[var(--survey-text-muted)]">Opacity</dt>
-          <dd>{Math.round(layer.opacity * 100)}%</dd>
-        </div>
-      </dl>
+      <InspectorSection title={t("property.general", "General")}>
+        <FieldRow label={t("property.name", "Name")}>{layer.name}</FieldRow>
+        <FieldRow label={t("property.type", "Type")}>
+          <span className="capitalize">{layer.type}</span>
+        </FieldRow>
+        <FieldRow label={t("property.visible", "Visible")}>
+          {layer.visible ? t("common.yes", "Yes") : t("common.no", "No")}
+        </FieldRow>
+        <FieldRow label={t("property.opacity", "Opacity")}>
+          {Math.round(layer.opacity * 100)}%
+        </FieldRow>
+      </InspectorSection>
+      {layer.type === "vector" && (
+        <>
+          <LayerMetadataPanel layer={layer} />
+          <LayerStylePanel layer={layer} />
+        </>
+      )}
     </Inspector>
   );
 }

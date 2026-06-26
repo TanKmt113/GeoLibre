@@ -4,7 +4,8 @@ export type LayerType =
   | "vector"
   | "raster"
   | "temporary"
-  | "group";
+  | "group"
+  | "folder";
 
 /** Map view state persisted with projects. */
 export interface MapViewState {
@@ -53,13 +54,15 @@ export interface LayerNodeBase {
 }
 
 export interface LayerGroupNode extends LayerNodeBase {
-  type: "group";
+  type: "group" | "folder";
   children: string[];
 }
 
-export type LayerNode = LayerGroupNode | (LayerNodeBase & { type: Exclude<LayerType, "group"> });
+export type LayerNode =
+  | LayerGroupNode
+  | (LayerNodeBase & { type: Exclude<LayerType, "group" | "folder"> });
 
-export const PROJECT_SCHEMA_VERSION = "1.0.0";
+export const PROJECT_SCHEMA_VERSION = "1.1.0";
 export const STORAGE_PREFIX = "geolibre-survey:v1:";
 
 export const DEFAULT_MAP_VIEW: MapViewState = {
@@ -102,7 +105,8 @@ export type WorkerType =
   | "duckdb"
   | "cad"
   | "lidar"
-  | "raster";
+  | "raster"
+  | "import";
 
 export type JobStatus =
   | "queued"
@@ -121,4 +125,8 @@ export interface WorkerJob {
   completedAt?: number;
   error?: string;
   result?: unknown;
+  /** Import jobs only */
+  formatId?: string;
+  fileName?: string;
+  layerId?: string;
 }

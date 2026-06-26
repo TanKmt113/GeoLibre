@@ -11,14 +11,14 @@ export function Toolbar({ left, center, right, className, ...props }: ToolbarPro
   return (
     <div
       className={clsx(
-        "flex h-10 items-center gap-2 border-b border-[var(--survey-border)] bg-[var(--survey-toolbar)] px-2",
+        "flex h-11 shrink-0 items-center gap-1 border-b border-[var(--survey-border)] bg-[var(--survey-toolbar)] px-3 shadow-sm",
         className,
       )}
       {...props}
     >
-      <div className="flex items-center gap-1">{left}</div>
-      <div className="flex flex-1 items-center justify-center gap-1">{center}</div>
-      <div className="flex items-center gap-1">{right}</div>
+      <div className="flex min-w-0 items-center gap-1.5">{left}</div>
+      <div className="flex min-w-0 flex-1 items-center justify-center gap-2 px-2">{center}</div>
+      <div className="flex shrink-0 items-center gap-1">{right}</div>
     </div>
   );
 }

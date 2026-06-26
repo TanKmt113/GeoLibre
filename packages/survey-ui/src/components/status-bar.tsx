@@ -17,7 +17,7 @@ export function StatusBar({
   return (
     <div
       className={clsx(
-        "flex h-7 items-center gap-4 border-t border-[var(--survey-border)] bg-[var(--survey-status)] px-2 text-xs text-[var(--survey-text-muted)]",
+        "flex h-7 items-center gap-4 border-t border-[var(--survey-border)] bg-[var(--survey-status)] px-3 text-[11px] text-[var(--survey-text-muted)]",
         className,
       )}
       {...props}

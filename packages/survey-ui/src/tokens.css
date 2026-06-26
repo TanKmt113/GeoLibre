@@ -1,28 +1,51 @@
 :root,
 [data-theme="light"] {
-  --survey-bg: #f4f4f5;
+  --survey-bg: #eef1f5;
   --survey-surface: #ffffff;
-  --survey-border: #e4e4e7;
-  --survey-text: #18181b;
-  --survey-text-muted: #71717a;
-  --survey-primary: #2563eb;
-  --survey-primary-hover: #1d4ed8;
-  --survey-toolbar: #fafafa;
-  --survey-status: #f4f4f5;
-  --survey-panel-header: #f4f4f5;
+  --survey-surface-raised: #ffffff;
+  --survey-border: #dde3ea;
+  --survey-border-subtle: #e8edf2;
+  --survey-text: #0f172a;
+  --survey-text-muted: #64748b;
+  --survey-primary: #1d6fd4;
+  --survey-primary-hover: #1558ad;
+  --survey-primary-subtle: #e8f1fc;
+  --survey-toolbar: #ffffff;
+  --survey-status: #f8fafc;
+  --survey-panel-header: #f8fafc;
+  --survey-layer-hover: #f1f5f9;
+  --survey-layer-active: #e8f1fc;
+  --survey-accent-line: #1d6fd4;
+  --survey-danger: #dc2626;
+  --survey-danger-subtle: #fef2f2;
+  --survey-radius-sm: 6px;
+  --survey-radius-md: 8px;
+  --survey-shadow-sm: 0 1px 2px rgb(15 23 42 / 6%);
+  --survey-shadow-md: 0 4px 12px rgb(15 23 42 / 8%);
+  --survey-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 [data-theme="dark"] {
-  --survey-bg: #09090b;
-  --survey-surface: #18181b;
-  --survey-border: #3f3f46;
-  --survey-text: #fafafa;
-  --survey-text-muted: #a1a1aa;
-  --survey-primary: #3b82f6;
-  --survey-primary-hover: #60a5fa;
-  --survey-toolbar: #18181b;
-  --survey-status: #27272a;
-  --survey-panel-header: #27272a;
+  --survey-bg: #0b0f14;
+  --survey-surface: #141a22;
+  --survey-surface-raised: #1a222d;
+  --survey-border: #2a3441;
+  --survey-border-subtle: #1f2833;
+  --survey-text: #e8edf2;
+  --survey-text-muted: #94a3b8;
+  --survey-primary: #3b8eed;
+  --survey-primary-hover: #5aa3f5;
+  --survey-primary-subtle: #152a42;
+  --survey-toolbar: #141a22;
+  --survey-status: #0f141b;
+  --survey-panel-header: #1a222d;
+  --survey-layer-hover: #1a222d;
+  --survey-layer-active: #152a42;
+  --survey-accent-line: #3b8eed;
+  --survey-danger: #f87171;
+  --survey-danger-subtle: #2a1515;
+  --survey-shadow-sm: 0 1px 2px rgb(0 0 0 / 35%);
+  --survey-shadow-md: 0 4px 12px rgb(0 0 0 / 45%);
 }
 
 [data-theme="system"] {
@@ -31,30 +54,226 @@
 
 @media (prefers-color-scheme: dark) {
   [data-theme="system"] {
-    --survey-bg: #09090b;
-    --survey-surface: #18181b;
-    --survey-border: #3f3f46;
-    --survey-text: #fafafa;
-    --survey-text-muted: #a1a1aa;
-    --survey-primary: #3b82f6;
-    --survey-primary-hover: #60a5fa;
-    --survey-toolbar: #18181b;
-    --survey-status: #27272a;
-    --survey-panel-header: #27272a;
+    --survey-bg: #0b0f14;
+    --survey-surface: #141a22;
+    --survey-surface-raised: #1a222d;
+    --survey-border: #2a3441;
+    --survey-border-subtle: #1f2833;
+    --survey-text: #e8edf2;
+    --survey-text-muted: #94a3b8;
+    --survey-primary: #3b8eed;
+    --survey-primary-hover: #5aa3f5;
+    --survey-primary-subtle: #152a42;
+    --survey-toolbar: #141a22;
+    --survey-status: #0f141b;
+    --survey-panel-header: #1a222d;
+    --survey-layer-hover: #1a222d;
+    --survey-layer-active: #152a42;
+    --survey-accent-line: #3b8eed;
+    --survey-danger: #f87171;
+    --survey-danger-subtle: #2a1515;
+    --survey-shadow-sm: 0 1px 2px rgb(0 0 0 / 35%);
+    --survey-shadow-md: 0 4px 12px rgb(0 0 0 / 45%);
   }
 }
 
 @media (prefers-color-scheme: light) {
   [data-theme="system"] {
-    --survey-bg: #f4f4f5;
+    --survey-bg: #eef1f5;
     --survey-surface: #ffffff;
-    --survey-border: #e4e4e7;
-    --survey-text: #18181b;
-    --survey-text-muted: #71717a;
-    --survey-primary: #2563eb;
-    --survey-primary-hover: #1d4ed8;
-    --survey-toolbar: #fafafa;
-    --survey-status: #f4f4f5;
-    --survey-panel-header: #f4f4f5;
+    --survey-surface-raised: #ffffff;
+    --survey-border: #dde3ea;
+    --survey-border-subtle: #e8edf2;
+    --survey-text: #0f172a;
+    --survey-text-muted: #64748b;
+    --survey-primary: #1d6fd4;
+    --survey-primary-hover: #1558ad;
+    --survey-primary-subtle: #e8f1fc;
+    --survey-toolbar: #ffffff;
+    --survey-status: #f8fafc;
+    --survey-panel-header: #f8fafc;
+    --survey-layer-hover: #f1f5f9;
+    --survey-layer-active: #e8f1fc;
+    --survey-accent-line: #1d6fd4;
+    --survey-danger: #dc2626;
+    --survey-danger-subtle: #fef2f2;
+    --survey-shadow-sm: 0 1px 2px rgb(15 23 42 / 6%);
+    --survey-shadow-md: 0 4px 12px rgb(15 23 42 / 8%);
   }
+}
+
+.survey-btn--primary {
+  background-color: var(--survey-primary);
+  border-color: var(--survey-primary);
+  color: #ffffff;
+  box-shadow: var(--survey-shadow-sm);
+}
+.survey-btn--primary:hover:not(:disabled) {
+  background-color: var(--survey-primary-hover);
+  border-color: var(--survey-primary-hover);
+}
+
+.survey-btn--active {
+  background-color: var(--survey-primary-subtle);
+  border-color: var(--survey-primary);
+  color: var(--survey-primary);
+}
+
+.survey-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--survey-border);
+  outline: none;
+}
+.survey-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--survey-primary);
+  border: 2px solid var(--survey-surface);
+  box-shadow: var(--survey-shadow-sm);
+  cursor: pointer;
+}
+.survey-range::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--survey-primary);
+  border: 2px solid var(--survey-surface);
+  box-shadow: var(--survey-shadow-sm);
+  cursor: pointer;
+}
+
+.survey-checkbox {
+  width: 14px;
+  height: 14px;
+  accent-color: var(--survey-primary);
+  cursor: pointer;
+}
+
+.survey-badge {
+  display: inline-flex;
+  align-items: center;
+  max-width: 180px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--survey-panel-header);
+  border: 1px solid var(--survey-border);
+  font-size: 11px;
+  font-family: var(--survey-font-mono);
+  color: var(--survey-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.survey-resize-handle {
+  background: var(--survey-border-subtle);
+  transition: background 0.15s;
+}
+.survey-resize-handle:hover,
+.survey-resize-handle[data-resize-handle-active] {
+  background: var(--survey-primary);
+}
+
+/* Dialog — plain CSS so layout works even if Tailwind misses package sources */
+.survey-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(15 23 42 / 45%);
+}
+.survey-dialog-panel {
+  display: flex;
+  width: 100%;
+  max-width: 28rem;
+  max-height: min(90vh, 640px);
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--survey-radius-md);
+  border: 1px solid var(--survey-border);
+  background: var(--survey-surface);
+  box-shadow: var(--survey-shadow-md);
+}
+.survey-dialog-panel--wide {
+  max-width: 36rem;
+}
+.survey-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--survey-border);
+  padding: 0.875rem 1rem;
+}
+.survey-dialog-title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--survey-text);
+}
+.survey-dialog-close {
+  display: inline-flex;
+  height: 1.75rem;
+  width: 1.75rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--survey-radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--survey-text-muted);
+  cursor: pointer;
+}
+.survey-dialog-close:hover {
+  background: var(--survey-layer-hover);
+  color: var(--survey-text);
+}
+.survey-dialog-body {
+  overflow: auto;
+  padding: 1rem;
+}
+.survey-dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  border-top: 1px solid var(--survey-border);
+  padding: 0.875rem 1rem;
+  background: var(--survey-panel-header);
+}
+.survey-btn--lg {
+  min-width: 5.5rem;
+  padding: 0.5rem 1.25rem;
+  font-size: 0.875rem;
+}
+
+.survey-preview-grid {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 0.625rem 1rem;
+  font-size: 0.875rem;
+}
+.survey-preview-grid dt {
+  color: var(--survey-text-muted);
+}
+.survey-preview-grid dd {
+  margin: 0;
+  font-weight: 500;
+  color: var(--survey-text);
+  word-break: break-word;
+}
+
+.survey-preview-map {
+  margin-top: 0.75rem;
+  height: 10rem;
+  overflow: hidden;
+  border-radius: var(--survey-radius-md);
+  border: 1px solid var(--survey-border);
+  background: var(--survey-panel-header);
 }
