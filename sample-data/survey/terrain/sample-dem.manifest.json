@@ -1,0 +1,9 @@
+{
+  "description": "Small DEM fixture manifest — run scripts/generate-phase5-raster-samples.mjs to materialize GeoTIFF",
+  "expectedFile": "sample-dem.tif",
+  "bands": 1,
+  "width": 128,
+  "height": 128,
+  "crs": "EPSG:4326",
+  "cellSizeDeg": 0.001
+}

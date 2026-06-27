@@ -1,0 +1,8 @@
+{
+  "description": "Small COG fixture manifest — run scripts/generate-phase5-raster-samples.mjs to materialize GeoTIFF",
+  "expectedFile": "sample-cog.tif",
+  "bands": 3,
+  "width": 256,
+  "height": 256,
+  "crs": "EPSG:4326"
+}

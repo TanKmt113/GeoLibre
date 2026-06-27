@@ -75,6 +75,16 @@ export interface ValidationReport {
   durationMs?: number;
 }
 
+export interface ReportJob {
+  id: string;
+  type: string;
+  format: string;
+  status: JobStatus;
+  progress: number;
+  rowCount?: number;
+  error?: string;
+}
+
 /** Export job state. */
 export interface ExportJob {
   id: string;

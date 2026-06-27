@@ -5,6 +5,7 @@ import { downloadExportBlob } from "./download.js";
 import { getExportFormats } from "./formats.js";
 import { runExport } from "./writers/index.js";
 import type { ExportWizardState } from "./types.js";
+import type { ExportWriterResult } from "./writers/types.js";
 import { ExportDataUnavailableError } from "@survey/duckdb";
 
 const WORKER_THRESHOLD = 1000;
@@ -15,6 +16,8 @@ export interface ExportEngineDeps {
   queryRows: (sql: string) => Promise<Record<string, unknown>[]>;
   resolveTableId: (layerId: string) => string | undefined;
   ensureTable: (layerId: string) => Promise<string | null>;
+  /** Full-geometry DXF export via @survey/cad (US2). */
+  exportDxf?: (state: ExportWizardState) => Promise<ExportWriterResult>;
 }
 
 /** Export job orchestration with worker offload for large datasets. */
@@ -45,37 +48,44 @@ export class ExportEngine {
     });
 
     try {
-      const rows = await this.loadRows(state);
       const fileName = state.fileName || `export-${state.layerId}`;
 
       let result: { fileName: string; mimeType: string; data: Uint8Array };
-      if (rows.length > WORKER_THRESHOLD) {
-        const workerResult = (await this.deps.workers.postProcessing("export", {
-          kind: "export-layer",
-          jobId,
-          layerId: state.layerId,
-          format,
-          scope: state.scope,
-          fileName,
-          includeGeometry: state.includeGeometry,
-          rows,
-        })) as {
-          fileName: string;
-          mimeType: string;
-          data: Uint8Array | ArrayBuffer;
-        };
-        const bytes =
-          workerResult.data instanceof Uint8Array
-            ? workerResult.data
-            : new Uint8Array(workerResult.data);
-        result = { ...workerResult, data: bytes };
+      if (state.format === "dxf") {
+        if (!this.deps.exportDxf) {
+          throw new Error("DXF export is not configured");
+        }
+        result = await this.deps.exportDxf(state);
       } else {
-        result = runExport({
-          format,
-          fileName,
-          rows,
-          includeGeometry: state.includeGeometry,
-        });
+        const rows = await this.loadRows(state);
+        if (rows.length > WORKER_THRESHOLD) {
+          const workerResult = (await this.deps.workers.postProcessing("export", {
+            kind: "export-layer",
+            jobId,
+            layerId: state.layerId,
+            format,
+            scope: state.scope,
+            fileName,
+            includeGeometry: state.includeGeometry,
+            rows,
+          })) as {
+            fileName: string;
+            mimeType: string;
+            data: Uint8Array | ArrayBuffer;
+          };
+          const bytes =
+            workerResult.data instanceof Uint8Array
+              ? workerResult.data
+              : new Uint8Array(workerResult.data);
+          result = { ...workerResult, data: bytes };
+        } else {
+          result = runExport({
+            format,
+            fileName,
+            rows,
+            includeGeometry: state.includeGeometry,
+          });
+        }
       }
 
       const blob = new Blob([result.data], { type: result.mimeType });

@@ -111,15 +111,15 @@ description: "Task list for CAD, COGO & Survey Professional Suite (Phase 4)"
 
 ### Implementation for User Story 2
 
-- [ ] T054 [P] [US2] Implement structured DXF writer (HEADER, TABLES, ENTITIES) in `packages/survey-cad/src/dxf/writer.ts`
-- [ ] T055 [P] [US2] Implement layer table writer with color/linetype in `packages/survey-cad/src/dxf/layer-writer.ts`
-- [ ] T056 [US2] Replace Phase 3 DXF stub with production writer in `packages/survey-export/src/writers/dxf.ts`
-- [ ] T057 [US2] Implement `exportDxf` in `CadImportEngine` / cad engine facade in `packages/survey-cad/src/cad-import-engine.ts`
-- [ ] T058 [US2] Add DXF export handler to `cad.worker.ts` in `apps/geolibre-survey/src/workers/cad/cad.worker.ts`
-- [ ] T059 [US2] Wire DXF format path in export wizard to `@survey/cad` writer in `apps/geolibre-survey/src/modules/export/export-wizard.tsx`
-- [ ] T060 [US2] Write `$INSUNITS=6` and zoom extents calculation in `packages/survey-cad/src/dxf/writer.ts`
-- [ ] T061 [US2] Support filtered subset export scope from Phase 3 patterns in `packages/survey-export/src/export-engine.ts`
-- [ ] T062 [US2] Publish `cad.export.completed` events in `packages/survey-cad/src/cad-import-engine.ts`
+- [x] T054 [P] [US2] Implement structured DXF writer (HEADER, TABLES, ENTITIES) in `packages/survey-cad/src/dxf/writer.ts`
+- [x] T055 [P] [US2] Implement layer table writer with color/linetype in `packages/survey-cad/src/dxf/layer-writer.ts`
+- [x] T056 [US2] Replace Phase 3 DXF stub with production writer in `packages/survey-export/src/writers/dxf.ts`
+- [x] T057 [US2] Implement `exportDxf` in `CadImportEngine` / cad engine facade in `packages/survey-cad/src/cad-import-engine.ts`
+- [x] T058 [US2] Add DXF export handler to `cad.worker.ts` in `apps/geolibre-survey/src/workers/cad/cad.worker.ts`
+- [x] T059 [US2] Wire DXF format path in export wizard to `@survey/cad` writer in `apps/geolibre-survey/src/modules/export/export-wizard.tsx`
+- [x] T060 [US2] Write `$INSUNITS=6` and zoom extents calculation in `packages/survey-cad/src/dxf/writer.ts`
+- [x] T061 [US2] Support filtered subset export scope from Phase 3 patterns in `packages/survey-export/src/export-engine.ts`
+- [x] T062 [US2] Publish `cad.export.completed` events in `packages/survey-cad/src/cad-import-engine.ts`
 
 **Checkpoint**: User Story 2 independently testable — DXF round-trip export
 
@@ -133,21 +133,21 @@ description: "Task list for CAD, COGO & Survey Professional Suite (Phase 4)"
 
 ### Implementation for User Story 3
 
-- [ ] T063 [P] [US3] Implement bearing/azimuth/forward/inverse ops in `packages/survey-cogo/src/operations/basic.ts`
-- [ ] T064 [P] [US3] Implement traverse adjustment in `packages/survey-cogo/src/operations/traverse.ts`
-- [ ] T065 [P] [US3] Implement resection solver in `packages/survey-cogo/src/operations/resection.ts`
-- [ ] T066 [P] [US3] Implement intersection ops in `packages/survey-cogo/src/operations/intersection.ts`
-- [ ] T067 [P] [US3] Implement circular/spiral curve stakeout in `packages/survey-cogo/src/operations/curves.ts`
-- [ ] T068 [P] [US3] Implement offset/station/chainage ops in `packages/survey-cogo/src/operations/offset.ts`
-- [ ] T069 [US3] Implement `CogoEngine` with `run()` and `validate()` in `packages/survey-cogo/src/cogo-engine.ts`
-- [ ] T070 [US3] Implement `cogo.worker.ts` for batch ops in `apps/geolibre-survey/src/workers/cogo/cogo.worker.ts`
-- [ ] T071 [US3] Wire worker offload threshold (>100 legs) in `packages/survey-cogo/src/cogo-engine.ts`
-- [ ] T072 [P] [US3] Create `cogo-workspace.tsx` unified calculation UI in `apps/geolibre-survey/src/modules/cogo/cogo-workspace.tsx`
-- [ ] T073 [P] [US3] Create `cogo-operation-forms.tsx` per-operation input panels in `apps/geolibre-survey/src/modules/cogo/cogo-operation-forms.tsx`
-- [ ] T074 [US3] Add apply-to-map action for COGO result points in `apps/geolibre-survey/src/modules/cogo/cogo-workspace.tsx`
-- [ ] T075 [US3] Publish `cogo.completed` and `cogo.failed` events in `packages/survey-cogo/src/cogo-engine.ts`
-- [ ] T076 [US3] Register `CogoEngine` in `apps/geolibre-survey/src/core/providers.tsx`
-- [ ] T077 [US3] Export public API from `packages/survey-cogo/src/index.ts`
+- [x] T063 [P] [US3] Implement bearing/azimuth/forward/inverse ops in `packages/survey-cogo/src/operations/basic.ts`
+- [x] T064 [P] [US3] Implement traverse adjustment in `packages/survey-cogo/src/operations/traverse.ts`
+- [x] T065 [P] [US3] Implement resection solver in `packages/survey-cogo/src/operations/resection.ts`
+- [x] T066 [P] [US3] Implement intersection ops in `packages/survey-cogo/src/operations/intersection.ts`
+- [x] T067 [P] [US3] Implement circular/spiral curve stakeout in `packages/survey-cogo/src/operations/curves.ts`
+- [x] T068 [P] [US3] Implement offset/station/chainage ops in `packages/survey-cogo/src/operations/offset.ts`
+- [x] T069 [US3] Implement `CogoEngine` with `run()` and `validate()` in `packages/survey-cogo/src/cogo-engine.ts`
+- [x] T070 [US3] Implement `cogo.worker.ts` for batch ops in `apps/geolibre-survey/src/workers/cogo/cogo.worker.ts`
+- [x] T071 [US3] Wire worker offload threshold (>100 legs) in `packages/survey-cogo/src/cogo-engine.ts`
+- [x] T072 [P] [US3] Create `cogo-workspace.tsx` unified calculation UI in `apps/geolibre-survey/src/modules/cogo/cogo-workspace.tsx`
+- [x] T073 [P] [US3] Create `cogo-operation-forms.tsx` per-operation input panels in `apps/geolibre-survey/src/modules/cogo/cogo-operation-forms.tsx`
+- [x] T074 [US3] Add apply-to-map action for COGO result points in `apps/geolibre-survey/src/modules/cogo/cogo-workspace.tsx`
+- [x] T075 [US3] Publish `cogo.completed` and `cogo.failed` events in `packages/survey-cogo/src/cogo-engine.ts`
+- [x] T076 [US3] Register `CogoEngine` in `apps/geolibre-survey/src/core/providers.tsx`
+- [x] T077 [US3] Export public API from `packages/survey-cogo/src/index.ts`
 
 **Checkpoint**: User Story 3 independently testable — COGO reference vectors pass
 
@@ -161,15 +161,15 @@ description: "Task list for CAD, COGO & Survey Professional Suite (Phase 4)"
 
 ### Implementation for User Story 4
 
-- [ ] T078 [P] [US4] Create `measure-toolbar.tsx` with distance/area/bearing tools in `apps/geolibre-survey/src/modules/survey/measure-toolbar.tsx`
-- [ ] T079 [P] [US4] Create `measurement-history-panel.tsx` in `apps/geolibre-survey/src/modules/survey/measurement-history-panel.tsx`
-- [ ] T080 [US4] Wire measure tools to `GeometryEngine` in `apps/geolibre-survey/src/modules/survey/measure-toolbar.tsx`
-- [ ] T081 [US4] Persist measurements to `useMeasurementStore` in `packages/survey-core/src/store/measurement-store.ts`
-- [ ] T082 [US4] Display ground vs grid distance with project CRS in `apps/geolibre-survey/src/modules/survey/measure-toolbar.tsx`
-- [ ] T083 [P] [US4] Create `profile-chart.tsx` for polyline profile display in `apps/geolibre-survey/src/modules/survey/profile-chart.tsx`
-- [ ] T084 [US4] Implement cross-section table generation in `apps/geolibre-survey/src/modules/survey/profile-chart.tsx`
-- [ ] T085 [US4] Add measure toolbar to main layout in `apps/geolibre-survey/src/modules/layout/survey-shell.tsx`
-- [ ] T086 [US4] Format coordinates per VN-2000 display conventions in `apps/geolibre-survey/src/modules/survey/measure-toolbar.tsx`
+- [x] T078 [P] [US4] Create `measure-toolbar.tsx` with distance/area/bearing tools in `apps/geolibre-survey/src/modules/survey/measure-toolbar.tsx`
+- [x] T079 [P] [US4] Create `measurement-history-panel.tsx` in `apps/geolibre-survey/src/modules/survey/measurement-history-panel.tsx`
+- [x] T080 [US4] Wire measure tools to `GeometryEngine` in `apps/geolibre-survey/src/modules/survey/measure-toolbar.tsx`
+- [x] T081 [US4] Persist measurements to `useMeasurementStore` in `packages/survey-core/src/store/measurement-store.ts`
+- [x] T082 [US4] Display ground vs grid distance with project CRS in `apps/geolibre-survey/src/modules/survey/measure-toolbar.tsx`
+- [x] T083 [P] [US4] Create `profile-chart.tsx` for polyline profile display in `apps/geolibre-survey/src/modules/survey/profile-chart.tsx`
+- [x] T084 [US4] Implement cross-section table generation in `apps/geolibre-survey/src/modules/survey/profile-chart.tsx`
+- [x] T085 [US4] Add measure toolbar to main layout in `apps/geolibre-survey/src/modules/layout/survey-shell.tsx`
+- [x] T086 [US4] Format coordinates per VN-2000 display conventions in `apps/geolibre-survey/src/modules/survey/measure-toolbar.tsx`
 
 **Checkpoint**: User Story 4 independently testable — measurement history audit trail
 
@@ -185,17 +185,17 @@ description: "Task list for CAD, COGO & Survey Professional Suite (Phase 4)"
 
 ### Implementation for User Story 6
 
-- [ ] T087 [P] [US6] Implement JSTS GeoJSON adapter in `packages/survey-topology/src/jsts-adapter.ts`
-- [ ] T088 [US6] Implement `TopologyEngine.run()` for union/difference/buffer/intersection in `packages/survey-topology/src/topology-engine.ts`
-- [ ] T089 [US6] Implement split/merge operations in `packages/survey-topology/src/topology-engine.ts`
-- [ ] T090 [US6] Implement validate/repair with issue reporting in `packages/survey-topology/src/topology-engine.ts`
-- [ ] T091 [US6] Implement `topology.worker.ts` with progress callbacks in `apps/geolibre-survey/src/workers/topology/topology.worker.ts`
-- [ ] T092 [US6] Wire worker threshold (>50 features) in `packages/survey-topology/src/topology-engine.ts`
-- [ ] T093 [P] [US6] Create `topology-tools-panel.tsx` UI in `apps/geolibre-survey/src/modules/topology/topology-tools-panel.tsx`
-- [ ] T094 [US6] Apply topology output to layers via command bus in `apps/geolibre-survey/src/modules/topology/topology-tools-panel.tsx`
-- [ ] T095 [US6] Publish `topology.completed` events in `packages/survey-topology/src/topology-engine.ts`
-- [ ] T096 [US6] Register `TopologyEngine` in `apps/geolibre-survey/src/core/providers.tsx`
-- [ ] T097 [US6] Export public API from `packages/survey-topology/src/index.ts`
+- [x] T087 [P] [US6] Implement JSTS GeoJSON adapter in `packages/survey-topology/src/jsts-adapter.ts`
+- [x] T088 [US6] Implement `TopologyEngine.run()` for union/difference/buffer/intersection in `packages/survey-topology/src/topology-engine.ts`
+- [x] T089 [US6] Implement split/merge operations in `packages/survey-topology/src/topology-engine.ts`
+- [x] T090 [US6] Implement validate/repair with issue reporting in `packages/survey-topology/src/topology-engine.ts`
+- [x] T091 [US6] Implement `topology.worker.ts` with progress callbacks in `apps/geolibre-survey/src/workers/topology/topology.worker.ts`
+- [x] T092 [US6] Wire worker threshold (>50 features) in `packages/survey-topology/src/topology-engine.ts`
+- [x] T093 [P] [US6] Create `topology-tools-panel.tsx` UI in `apps/geolibre-survey/src/modules/topology/topology-tools-panel.tsx`
+- [x] T094 [US6] Apply topology output to layers via command bus in `apps/geolibre-survey/src/modules/topology/topology-tools-panel.tsx`
+- [x] T095 [US6] Publish `topology.completed` events in `packages/survey-topology/src/topology-engine.ts`
+- [x] T096 [US6] Register `TopologyEngine` in `apps/geolibre-survey/src/core/providers.tsx`
+- [x] T097 [US6] Export public API from `packages/survey-topology/src/index.ts`
 
 **Checkpoint**: User Story 6 independently testable — topology ops without UI freeze
 
@@ -209,18 +209,18 @@ description: "Task list for CAD, COGO & Survey Professional Suite (Phase 4)"
 
 ### Implementation for User Story 7
 
-- [ ] T098 [P] [US7] Implement Flatbush snap index builder in `packages/survey-snap/src/snap-index.ts`
-- [ ] T099 [US7] Implement `SnapEngine.hitTest()` and `getGuides()` in `packages/survey-snap/src/snap-engine.ts`
-- [ ] T100 [P] [US7] Create `snap-overlay.ts` dynamic guides renderer in `packages/survey-map/src/snap-overlay.ts`
-- [ ] T101 [P] [US7] Create `snap-settings.tsx` mode toggles in `apps/geolibre-survey/src/modules/editor/snap-settings.tsx`
-- [ ] T102 [P] [US7] Create `edit-toolbar.tsx` with move/rotate/scale/trim/extend tools in `apps/geolibre-survey/src/modules/editor/edit-toolbar.tsx`
-- [ ] T103 [US7] Implement trim/extend line ops in `packages/survey-geometry/src/edit-ops.ts`
-- [ ] T104 [US7] Implement fillet/chamfer/offset ops in `packages/survey-geometry/src/edit-ops.ts`
-- [ ] T105 [US7] Wrap edit mutations as command bus commands in `packages/survey-core/src/commands/edit-commands.ts`
-- [ ] T106 [US7] Block edits on locked/frozen CAD layers in `packages/survey-core/src/commands/edit-commands.ts`
-- [ ] T107 [US7] Integrate snap into draw and edit pointer handlers in `apps/geolibre-survey/src/modules/map/map-canvas.tsx`
-- [ ] T108 [US7] Register `SnapEngine` in `apps/geolibre-survey/src/core/providers.tsx`
-- [ ] T109 [US7] Export public API from `packages/survey-snap/src/index.ts`
+- [x] T098 [P] [US7] Implement Flatbush snap index builder in `packages/survey-snap/src/snap-index.ts`
+- [x] T099 [US7] Implement `SnapEngine.hitTest()` and `getGuides()` in `packages/survey-snap/src/snap-engine.ts`
+- [x] T100 [P] [US7] Create `snap-overlay.ts` dynamic guides renderer in `packages/survey-map/src/snap-overlay.ts`
+- [x] T101 [P] [US7] Create `snap-settings.tsx` mode toggles in `apps/geolibre-survey/src/modules/editor/snap-settings.tsx`
+- [x] T102 [P] [US7] Create `edit-toolbar.tsx` with move/rotate/scale/trim/extend tools in `apps/geolibre-survey/src/modules/editor/edit-toolbar.tsx`
+- [x] T103 [US7] Implement trim/extend line ops in `packages/survey-geometry/src/edit-ops.ts`
+- [x] T104 [US7] Implement fillet/chamfer/offset ops in `packages/survey-geometry/src/edit-ops.ts`
+- [x] T105 [US7] Wrap edit mutations as command bus commands in `packages/survey-core/src/commands/edit-commands.ts`
+- [x] T106 [US7] Block edits on locked/frozen CAD layers in `packages/survey-core/src/commands/edit-commands.ts`
+- [x] T107 [US7] Integrate snap into draw and edit pointer handlers in `apps/geolibre-survey/src/modules/map/map-canvas.tsx`
+- [x] T108 [US7] Register `SnapEngine` in `apps/geolibre-survey/src/core/providers.tsx`
+- [x] T109 [US7] Export public API from `packages/survey-snap/src/index.ts`
 
 **Checkpoint**: User Story 7 independently testable — snap + trim/extend workflow
 
@@ -234,16 +234,16 @@ description: "Task list for CAD, COGO & Survey Professional Suite (Phase 4)"
 
 ### Implementation for User Story 5
 
-- [ ] T110 [US5] Implement `ParcelEditor.split()` in `packages/survey-parcel/src/parcel-editor.ts`
-- [ ] T111 [US5] Implement `ParcelEditor.merge()` in `packages/survey-parcel/src/parcel-editor.ts`
-- [ ] T112 [US5] Implement vertex add/delete/move in `packages/survey-parcel/src/parcel-editor.ts`
-- [ ] T113 [US5] Implement topology guard pre-commit via `TopologyEngine` in `packages/survey-parcel/src/topology-guard.ts`
-- [ ] T114 [US5] Create command bus commands for parcel ops in `packages/survey-core/src/commands/parcel-commands.ts`
-- [ ] T115 [P] [US5] Create `parcel-editor-panel.tsx` UI in `apps/geolibre-survey/src/modules/parcel/parcel-editor-panel.tsx`
-- [ ] T116 [US5] Integrate `SnapEngine` into vertex edit mode in `apps/geolibre-survey/src/modules/parcel/parcel-editor-panel.tsx`
-- [ ] T117 [US5] Enforce area conservation tolerance check in `packages/survey-parcel/src/parcel-editor.ts`
-- [ ] T118 [US5] Block parcel edit on locked layers in `packages/survey-parcel/src/parcel-editor.ts`
-- [ ] T119 [US5] Export public API from `packages/survey-parcel/src/index.ts`
+- [x] T110 [US5] Implement `ParcelEditor.split()` in `packages/survey-parcel/src/parcel-editor.ts`
+- [x] T111 [US5] Implement `ParcelEditor.merge()` in `packages/survey-parcel/src/parcel-editor.ts`
+- [x] T112 [US5] Implement vertex add/delete/move in `packages/survey-parcel/src/parcel-editor.ts`
+- [x] T113 [US5] Implement topology guard pre-commit via `TopologyEngine` in `packages/survey-parcel/src/topology-guard.ts`
+- [x] T114 [US5] Create command bus commands for parcel ops in `packages/survey-core/src/commands/parcel-commands.ts`
+- [x] T115 [P] [US5] Create `parcel-editor-panel.tsx` UI in `apps/geolibre-survey/src/modules/parcel/parcel-editor-panel.tsx`
+- [x] T116 [US5] Integrate `SnapEngine` into vertex edit mode in `apps/geolibre-survey/src/modules/parcel/parcel-editor-panel.tsx`
+- [x] T117 [US5] Enforce area conservation tolerance check in `packages/survey-parcel/src/parcel-editor.ts`
+- [x] T118 [US5] Block parcel edit on locked layers in `packages/survey-parcel/src/parcel-editor.ts`
+- [x] T119 [US5] Export public API from `packages/survey-parcel/src/index.ts`
 
 **Checkpoint**: User Story 5 independently testable — parcel split/merge with topology
 
@@ -257,13 +257,13 @@ description: "Task list for CAD, COGO & Survey Professional Suite (Phase 4)"
 
 ### Implementation for User Story 8
 
-- [ ] T120 [P] [US8] Create `cad-layer-manager.tsx` panel in `apps/geolibre-survey/src/modules/cad/cad-layer-manager.tsx`
-- [ ] T121 [US8] Implement freeze/lock/visibility toggles in `packages/survey-core/src/store/cad-store.ts`
-- [ ] T122 [US8] Implement layer color/linetype/lineweight/opacity controls in `apps/geolibre-survey/src/modules/cad/cad-layer-manager.tsx`
-- [ ] T123 [US8] Implement layer name filter and grouping in `apps/geolibre-survey/src/modules/cad/cad-layer-manager.tsx`
-- [ ] T124 [US8] Implement save/restore `LayerStateSnapshot` in `packages/survey-core/src/store/cad-store.ts`
-- [ ] T125 [US8] Sync CAD layer styles to map symbology in `packages/survey-map/src/layer-sync-controller.ts`
-- [ ] T126 [US8] Block edit attempts on locked layers with user message in `apps/geolibre-survey/src/modules/cad/cad-layer-manager.tsx`
+- [x] T120 [P] [US8] Create `cad-layer-manager.tsx` panel in `apps/geolibre-survey/src/modules/cad/cad-layer-manager.tsx`
+- [x] T121 [US8] Implement freeze/lock/visibility toggles in `packages/survey-core/src/store/cad-store.ts`
+- [x] T122 [US8] Implement layer color/linetype/lineweight/opacity controls in `apps/geolibre-survey/src/modules/cad/cad-layer-manager.tsx`
+- [x] T123 [US8] Implement layer name filter and grouping in `apps/geolibre-survey/src/modules/cad/cad-layer-manager.tsx`
+- [x] T124 [US8] Implement save/restore `LayerStateSnapshot` in `packages/survey-core/src/store/cad-store.ts`
+- [x] T125 [US8] Sync CAD layer styles to map symbology in `packages/survey-map/src/layer-sync-controller.ts`
+- [x] T126 [US8] Block edit attempts on locked layers with user message in `apps/geolibre-survey/src/modules/cad/cad-layer-manager.tsx`
 
 **Checkpoint**: User Story 8 independently testable — CAD layer state management
 
@@ -277,15 +277,15 @@ description: "Task list for CAD, COGO & Survey Professional Suite (Phase 4)"
 
 ### Implementation for User Story 9
 
-- [ ] T127 [P] [US9] Implement `PrintEngine.createLayout()` in `packages/survey-print/src/print-layout.ts`
-- [ ] T128 [US9] Implement PDF exporter with `pdf-lib` in `packages/survey-print/src/pdf-exporter.ts`
-- [ ] T129 [P] [US9] Create `print-composer.tsx` layout editor in `apps/geolibre-survey/src/modules/print/print-composer.tsx`
-- [ ] T130 [P] [US9] Create layout element components (north arrow, scale bar, legend) in `apps/geolibre-survey/src/modules/print/layout-elements.tsx`
-- [ ] T131 [US9] Implement map frame capture from MapLibre canvas in `packages/survey-print/src/print-layout.ts`
-- [ ] T132 [US9] Implement coordinate grid labels for VN-2000 in `apps/geolibre-survey/src/modules/print/layout-elements.tsx`
-- [ ] T133 [US9] Support A4/A3/A2/A1/A0 and custom page sizes in `packages/survey-print/src/pdf-exporter.ts`
-- [ ] T134 [US9] Persist `PrintLayout` in project schema 1.3.0 in `packages/survey-core/src/project/project-serializer.ts`
-- [ ] T135 [US9] Export public API from `packages/survey-print/src/index.ts`
+- [x] T127 [P] [US9] Implement `PrintEngine.createLayout()` in `packages/survey-print/src/print-layout.ts`
+- [x] T128 [US9] Implement PDF exporter with `pdf-lib` in `packages/survey-print/src/pdf-exporter.ts`
+- [x] T129 [P] [US9] Create `print-composer.tsx` layout editor in `apps/geolibre-survey/src/modules/print/print-composer.tsx`
+- [x] T130 [P] [US9] Create layout element components (north arrow, scale bar, legend) in `apps/geolibre-survey/src/modules/print/layout-elements.tsx`
+- [x] T131 [US9] Implement map frame capture from MapLibre canvas in `packages/survey-print/src/print-layout.ts`
+- [x] T132 [US9] Implement coordinate grid labels for VN-2000 in `apps/geolibre-survey/src/modules/print/layout-elements.tsx`
+- [x] T133 [US9] Support A4/A3/A2/A1/A0 and custom page sizes in `packages/survey-print/src/pdf-exporter.ts`
+- [x] T134 [US9] Persist `PrintLayout` in project schema 1.3.0 in `packages/survey-core/src/project/project-serializer.ts`
+- [x] T135 [US9] Export public API from `packages/survey-print/src/index.ts`
 
 **Checkpoint**: User Story 9 independently testable — A3 PDF print layout
 
@@ -299,16 +299,16 @@ description: "Task list for CAD, COGO & Survey Professional Suite (Phase 4)"
 
 ### Implementation for User Story 10
 
-- [ ] T136 [P] [US10] Implement coordinate table report generator in `packages/survey-reports/src/templates/coordinate-table.ts`
-- [ ] T137 [P] [US10] Implement traverse report generator in `packages/survey-reports/src/templates/traverse-report.ts`
-- [ ] T138 [P] [US10] Implement area/parcel report generators in `packages/survey-reports/src/templates/area-report.ts`
-- [ ] T139 [US10] Implement `ReportEngine.generate()` orchestrator in `packages/survey-reports/src/report-engine.ts`
-- [ ] T140 [US10] Wire PDF output via `pdf-lib` in `packages/survey-reports/src/report-engine.ts`
-- [ ] T141 [US10] Wire Excel/CSV output via `@survey/export` writers in `packages/survey-reports/src/report-engine.ts`
-- [ ] T142 [P] [US10] Create `report-wizard.tsx` UI in `apps/geolibre-survey/src/modules/reports/report-wizard.tsx`
-- [ ] T143 [US10] Enqueue large reports via task queue in `packages/survey-reports/src/report-engine.ts`
-- [ ] T144 [US10] Add plugin slot for custom report templates in `packages/survey-plugins/src/types.ts`
-- [ ] T145 [US10] Export public API from `packages/survey-reports/src/index.ts`
+- [x] T136 [P] [US10] Implement coordinate table report generator in `packages/survey-reports/src/templates/coordinate-table.ts`
+- [x] T137 [P] [US10] Implement traverse report generator in `packages/survey-reports/src/templates/traverse-report.ts`
+- [x] T138 [P] [US10] Implement area/parcel report generators in `packages/survey-reports/src/templates/area-report.ts`
+- [x] T139 [US10] Implement `ReportEngine.generate()` orchestrator in `packages/survey-reports/src/report-engine.ts`
+- [x] T140 [US10] Wire PDF output via `pdf-lib` in `packages/survey-reports/src/report-engine.ts`
+- [x] T141 [US10] Wire Excel/CSV output via `@survey/export` writers in `packages/survey-reports/src/report-engine.ts`
+- [x] T142 [P] [US10] Create `report-wizard.tsx` UI in `apps/geolibre-survey/src/modules/reports/report-wizard.tsx`
+- [x] T143 [US10] Enqueue large reports via task queue in `packages/survey-reports/src/report-engine.ts`
+- [x] T144 [US10] Add plugin slot for custom report templates in `packages/survey-plugins/src/types.ts`
+- [x] T145 [US10] Export public API from `packages/survey-reports/src/index.ts`
 
 **Checkpoint**: User Story 10 independently testable — traverse report matches reference
 
@@ -322,16 +322,16 @@ description: "Task list for CAD, COGO & Survey Professional Suite (Phase 4)"
 
 ### Implementation for User Story 11
 
-- [ ] T146 [P] [US11] Implement `LabelEngine` rule evaluator in `packages/survey-map/src/label-controller.ts`
-- [ ] T147 [US11] Sync label rules to MapLibre symbol layers in `packages/survey-map/src/label-controller.ts`
-- [ ] T148 [P] [US11] Create `label-rules-panel.tsx` in `apps/geolibre-survey/src/modules/labels/label-rules-panel.tsx`
-- [ ] T149 [P] [US11] Implement symbol registry in `packages/survey-core/src/symbols/symbol-registry.ts`
-- [ ] T150 [P] [US11] Create `symbol-library-panel.tsx` in `apps/geolibre-survey/src/modules/symbols/symbol-library-panel.tsx`
-- [ ] T151 [US11] Implement point symbol placement with rotation/scale in `apps/geolibre-survey/src/modules/symbols/symbol-library-panel.tsx`
-- [ ] T152 [P] [US11] Ship built-in templates (cadastre, planning, engineering) in `packages/survey-core/src/templates/builtin-templates.ts`
-- [ ] T153 [P] [US11] Create `template-picker.tsx` in `apps/geolibre-survey/src/modules/templates/template-picker.tsx`
-- [ ] T154 [US11] Support save/load custom templates in `packages/survey-core/src/templates/template-store.ts`
-- [ ] T155 [US11] Register plugin symbol contributions in `packages/survey-plugins/src/plugin-host.ts`
+- [x] T146 [P] [US11] Implement `LabelEngine` rule evaluator in `packages/survey-map/src/label-controller.ts`
+- [x] T147 [US11] Sync label rules to MapLibre symbol layers in `packages/survey-map/src/label-controller.ts`
+- [x] T148 [P] [US11] Create `label-rules-panel.tsx` in `apps/geolibre-survey/src/modules/labels/label-rules-panel.tsx`
+- [x] T149 [P] [US11] Implement symbol registry in `packages/survey-core/src/symbols/symbol-registry.ts`
+- [x] T150 [P] [US11] Create `symbol-library-panel.tsx` in `apps/geolibre-survey/src/modules/symbols/symbol-library-panel.tsx`
+- [x] T151 [US11] Implement point symbol placement with rotation/scale in `apps/geolibre-survey/src/modules/symbols/symbol-library-panel.tsx`
+- [x] T152 [P] [US11] Ship built-in templates (cadastre, planning, engineering) in `packages/survey-core/src/templates/builtin-templates.ts`
+- [x] T153 [P] [US11] Create `template-picker.tsx` in `apps/geolibre-survey/src/modules/templates/template-picker.tsx`
+- [x] T154 [US11] Support save/load custom templates in `packages/survey-core/src/templates/template-store.ts`
+- [x] T155 [US11] Register plugin symbol contributions in `packages/survey-plugins/src/plugin-host.ts`
 
 **Checkpoint**: User Story 11 independently testable — labels, symbols, templates
 
@@ -345,16 +345,16 @@ description: "Task list for CAD, COGO & Survey Professional Suite (Phase 4)"
 
 ### Implementation for User Story 12
 
-- [ ] T156 [P] [US12] Define `DwgAdapter` interface in `packages/survey-cad/src/dwg/adapter-contract.ts`
-- [ ] T157 [P] [US12] Implement `DwgAdapterRegistry` in `packages/survey-cad/src/dwg/adapter-registry.ts`
-- [ ] T158 [US12] Implement `stub-adapter` returning `DWG_ADAPTER_NOT_CONFIGURED` in `packages/survey-cad/src/dwg/stub-adapter.ts`
-- [ ] T159 [US12] Implement `test-adapter` in-memory fixture in `packages/survey-cad/src/dwg/test-adapter.ts`
-- [ ] T160 [US12] Route DWG import/export through registry in `apps/geolibre-survey/src/modules/import/add-data-menu.tsx`
-- [ ] T161 [P] [US12] Define `PointCloudLayerStub` and `RasterServiceStub` in `packages/survey-core/src/interfaces/stubs.ts`
-- [ ] T162 [US12] Show LiDAR/COG menu entries as Phase 5 stubs in `apps/geolibre-survey/src/modules/import/add-data-menu.tsx`
-- [ ] T163 [US12] Extend `WasmBridge.ping()` for cogo/topology/cad backends in `packages/survey-wasm/src/bridge.ts`
-- [ ] T164 [US12] Add DWG adapter plugin manifest extension in `packages/survey-plugins/src/types.ts`
-- [ ] T165 [US12] Document cloud adapter consent flow in `packages/survey-cad/src/dwg/adapter-contract.ts`
+- [x] T156 [P] [US12] Define `DwgAdapter` interface in `packages/survey-cad/src/dwg/adapter-contract.ts`
+- [x] T157 [P] [US12] Implement `DwgAdapterRegistry` in `packages/survey-cad/src/dwg/adapter-registry.ts`
+- [x] T158 [US12] Implement `stub-adapter` returning `DWG_ADAPTER_NOT_CONFIGURED` in `packages/survey-cad/src/dwg/stub-adapter.ts`
+- [x] T159 [US12] Implement `test-adapter` in-memory fixture in `packages/survey-cad/src/dwg/test-adapter.ts`
+- [x] T160 [US12] Route DWG import/export through registry in `apps/geolibre-survey/src/modules/import/add-data-menu.tsx`
+- [x] T161 [P] [US12] Define `PointCloudLayerStub` and `RasterServiceStub` in `packages/survey-core/src/interfaces/stubs.ts`
+- [x] T162 [US12] Show LiDAR/COG menu entries as Phase 5 stubs in `apps/geolibre-survey/src/modules/import/add-data-menu.tsx`
+- [x] T163 [US12] Extend `WasmBridge.ping()` for cogo/topology/cad backends in `packages/survey-wasm/src/bridge.ts`
+- [x] T164 [US12] Add DWG adapter plugin manifest extension in `packages/survey-plugins/src/types.ts`
+- [x] T165 [US12] Document cloud adapter consent flow in `packages/survey-cad/src/dwg/adapter-contract.ts`
 
 **Checkpoint**: User Story 12 independently testable — DWG routing + stubs
 
@@ -364,19 +364,19 @@ description: "Task list for CAD, COGO & Survey Professional Suite (Phase 4)"
 
 **Purpose**: Tests (FR-200), i18n, e2e, CI, quickstart validation
 
-- [ ] T166 [P] Add `cad.*`, `cogo.*`, `parcel.*`, `snap.*`, `print.*`, `report.*` keys to `apps/geolibre-survey/src/i18n/locales/en.json`
-- [ ] T167 [P] Sync Vietnamese translations in `apps/geolibre-survey/src/i18n/locales/vi.json`
-- [ ] T168 [P] Unit tests for DXF entity mapper in `tests/survey/cad/entity-mapper.test.ts`
-- [ ] T169 [P] Unit tests for DXF round-trip in `tests/survey/cad/dxf-roundtrip.test.ts`
-- [ ] T170 [P] Unit tests for COGO reference vectors in `tests/survey/cogo/cogo-engine.test.ts`
-- [ ] T171 [P] Unit tests for topology validate/repair in `tests/survey/topology/topology-engine.test.ts`
-- [ ] T172 [P] Unit tests for snap hit test in `tests/survey/snap/snap-engine.test.ts`
-- [ ] T173 [P] Unit tests for parcel split area conservation in `tests/survey/parcel/parcel-editor.test.ts`
-- [ ] T174 [P] Unit tests for report coordinate table in `tests/survey/reports/report-engine.test.ts`
-- [ ] T175 Create Playwright e2e `e2e/survey/cad-cogo.spec.ts` covering DXF import and COGO workspace smoke
-- [ ] T176 Add `test:survey` script coverage for new packages in root `package.json`
-- [ ] T177 Run `npm run build:survey` and fix type errors across new packages
-- [ ] T178 Validate `specs/004-cad-cogo-survey/quickstart.md` manual smoke checklist
+- [x] T166 [P] Add `cad.*`, `cogo.*`, `parcel.*`, `snap.*`, `print.*`, `report.*` keys to `apps/geolibre-survey/src/i18n/locales/en.json`
+- [x] T167 [P] Sync Vietnamese translations in `apps/geolibre-survey/src/i18n/locales/vi.json`
+- [x] T168 [P] Unit tests for DXF entity mapper in `tests/survey/cad/entity-mapper.test.ts`
+- [x] T169 [P] Unit tests for DXF round-trip in `tests/survey/cad/dxf-roundtrip.test.ts`
+- [x] T170 [P] Unit tests for COGO reference vectors in `tests/survey/cogo/cogo-engine.test.ts`
+- [x] T171 [P] Unit tests for topology validate/repair in `tests/survey/topology/topology-engine.test.ts`
+- [x] T172 [P] Unit tests for snap hit test in `tests/survey/snap/snap-engine.test.ts`
+- [x] T173 [P] Unit tests for parcel split area conservation in `tests/survey/parcel/parcel-editor.test.ts`
+- [x] T174 [P] Unit tests for report coordinate table in `tests/survey/reports/report-engine.test.ts`
+- [x] T175 Create Playwright e2e `e2e/survey/cad-cogo.spec.ts` covering DXF import and COGO workspace smoke
+- [x] T176 Add `test:survey` script coverage for new packages in root `package.json`
+- [x] T177 Run `npm run build:survey` and fix type errors across new packages
+- [x] T178 Validate `specs/004-cad-cogo-survey/quickstart.md` manual smoke checklist
 
 ---
 

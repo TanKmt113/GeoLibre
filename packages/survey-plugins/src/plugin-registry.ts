@@ -5,10 +5,13 @@ import type {
   LayerTypeRegistration,
   ModuleRegistration,
   PluginContext,
+  ReportTemplateRegistration,
+  SymbolRegistration,
   SidebarRegistration,
   SurveyPlugin,
   ToolbarButtonRegistration,
   ToolRegistration,
+  DwgAdapterRegistration,
 } from "./types.js";
 
 type Unsub = () => void;
@@ -24,6 +27,9 @@ export class PluginRegistry {
     contextMenuItems: ContextMenuRegistration[];
     commands: CommandRegistration[];
     importers: ImporterRegistration[];
+    reportTemplates: ReportTemplateRegistration[];
+    symbols: SymbolRegistration[];
+    dwgAdapters: DwgAdapterRegistration[];
   } = {
     modules: [],
     tools: [],
@@ -33,6 +39,9 @@ export class PluginRegistry {
     contextMenuItems: [],
     commands: [],
     importers: [],
+    reportTemplates: [],
+    symbols: [],
+    dwgAdapters: [],
   };
   private unsubs = new Map<string, Unsub[]>();
   private listeners = new Set<() => void>();
@@ -160,6 +169,31 @@ export class PluginRegistry {
           this.contributions.importers = this.contributions.importers.filter(
             (x) => x.id !== imp.id,
           );
+        };
+      },
+      registerReportTemplate: (template) => {
+        this.contributions.reportTemplates.push(template);
+        this.notify();
+        return () => {
+          this.contributions.reportTemplates =
+            this.contributions.reportTemplates.filter((x) => x.id !== template.id);
+        };
+      },
+      registerSymbol: (symbol) => {
+        this.contributions.symbols.push(symbol);
+        this.notify();
+        return () => {
+          this.contributions.symbols = this.contributions.symbols.filter(
+            (x) => x.id !== symbol.id,
+          );
+        };
+      },
+      registerDwgAdapter: (entry) => {
+        this.contributions.dwgAdapters.push(entry);
+        this.notify();
+        return () => {
+          this.contributions.dwgAdapters =
+            this.contributions.dwgAdapters.filter((x) => x.id !== entry.id);
         };
       },
     };

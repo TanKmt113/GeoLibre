@@ -1,6 +1,49 @@
 import type { CommandBus, EventBus, SurveyEventMap, ImporterRegistration } from "@survey/core";
 import type { ComponentType, ReactNode } from "react";
 
+export interface ReportTemplateRegistration {
+  id: string;
+  label: string;
+  type: string;
+  render: (
+    request: { type: string; format: string; layerIds?: string[] },
+    data: { title: string; columns: string[]; rows: Record<string, unknown>[] },
+  ) => Promise<Blob>;
+}
+
+export interface SymbolRegistration {
+  id: string;
+  label: string;
+  category: string;
+  glyph?: string;
+  svgPath?: string;
+  pluginId?: string;
+  defaultSizeM?: number;
+  anchor?: [number, number];
+}
+
+/** plugin.json extension — load external DWG backends (Phase 4+). */
+export interface DwgAdapterManifestEntry {
+  id: string;
+  module: string;
+  label?: string;
+}
+
+export interface SurveyPluginManifest {
+  id: string;
+  name: string;
+  version: string;
+  entry?: string;
+  dwgAdapters?: DwgAdapterManifestEntry[];
+}
+
+export interface DwgAdapterRegistration {
+  id: string;
+  label: string;
+  module: string;
+  pluginId: string;
+}
+
 export interface PluginContext {
   registerModule: (module: ModuleRegistration) => () => void;
   registerTool: (tool: ToolRegistration) => () => void;
@@ -10,6 +53,9 @@ export interface PluginContext {
   registerContextMenuItem: (item: ContextMenuRegistration) => () => void;
   registerCommand: (command: CommandRegistration) => () => void;
   registerImporter: (importer: ImporterRegistration) => () => void;
+  registerReportTemplate: (template: ReportTemplateRegistration) => () => void;
+  registerSymbol: (symbol: SymbolRegistration) => () => void;
+  registerDwgAdapter: (entry: DwgAdapterRegistration) => () => void;
   bus: EventBus<SurveyEventMap>;
   commands: CommandBus;
 }
@@ -78,4 +124,7 @@ export interface PluginContributions {
   contextMenuItems: ContextMenuRegistration[];
   commands: CommandRegistration[];
   importers: ImporterRegistration[];
+  reportTemplates: ReportTemplateRegistration[];
+  symbols: SymbolRegistration[];
+  dwgAdapters: DwgAdapterRegistration[];
 }

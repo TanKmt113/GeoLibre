@@ -16,4 +16,11 @@ export type {
   TopologyWorkerRequest,
   TopologyWorkerResponse,
 } from "./topology-protocol.js";
+export type { LidarWorkerRequest, LidarWorkerResponse } from "./lidar-protocol.js";
+export type { RasterWorkerRequest, RasterWorkerResponse } from "./raster-protocol.js";
+export type { TerrainWorkerRequest, TerrainWorkerResponse } from "./terrain-protocol.js";
+export type {
+  TerrainAnalysisWorkerRequest,
+  TerrainAnalysisWorkerResponse,
+} from "./terrain-analysis-protocol.js";
 export { DEFAULT_POOL_CONFIG } from "./processing-protocol.js";

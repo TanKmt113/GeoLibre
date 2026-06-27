@@ -6,9 +6,9 @@
     { "id": "C", "easting": 500100.0, "northing": 1200173.2051 }
   ],
   "observations": [
-    { "fromControlId": "A", "bearing": 45.0, "distance": 141.4214 },
+    { "fromControlId": "A", "bearing": 225.0, "distance": 141.4214 },
     { "fromControlId": "B", "bearing": 135.0, "distance": 141.4214 },
-    { "fromControlId": "C", "bearing": 270.0, "distance": 100.0 }
+    { "fromControlId": "C", "bearing": 0.0, "distance": 73.2051 }
   ],
   "expectedStation": { "easting": 500100.0, "northing": 1200100.0 }
 }

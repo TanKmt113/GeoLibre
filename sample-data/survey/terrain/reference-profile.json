@@ -1,0 +1,14 @@
+{
+  "description": "Reference elevation profile for sample DEM (WGS84 degrees, elevation meters)",
+  "line": [
+    [105.78, 21.02],
+    [105.785, 21.025]
+  ],
+  "stepM": 50,
+  "samples": [
+    { "chainageM": 0, "elevationM": 24.5 },
+    { "chainageM": 250, "elevationM": 26.1 },
+    { "chainageM": 556, "elevationM": 28.0 }
+  ],
+  "toleranceM": 0.5
+}

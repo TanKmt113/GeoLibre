@@ -10,7 +10,8 @@
   },
   "dependencies": {
     "@survey/core": "*",
-    "@survey/spatial": "*"
+    "@survey/spatial": "*",
+    "flatbush": "^4.5.0"
   },
   "devDependencies": {
     "typescript": "^6.0.3"

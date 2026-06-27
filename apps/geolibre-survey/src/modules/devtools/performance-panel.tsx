@@ -1,9 +1,11 @@
+import { useSurveyServices } from "@/core/providers";
 import { useAppStore, useDuckdbStore, useFeatureStore, useProjectStore } from "@survey/core";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 export function PerformancePanel() {
   const { t } = useTranslation();
+  const { gpu } = useSurveyServices();
   const showFps = useAppStore((s) => s.settings.performance.showFps);
   const memoryMb = useDuckdbStore((s) => s.memoryEstimateMb);
   const tableCount = useDuckdbStore((s) => s.registeredTables.size);
@@ -17,21 +19,10 @@ export function PerformancePanel() {
       setFps(0);
       return;
     }
-    let frames = 0;
-    let last = performance.now();
-    let raf = 0;
-    const tick = (now: number) => {
-      frames++;
-      if (now - last >= 1000) {
-        setFps(frames);
-        frames = 0;
-        last = now;
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [showFps]);
+    gpu.fps.start();
+    const id = window.setInterval(() => setFps(gpu.fps.getFps()), 400);
+    return () => window.clearInterval(id);
+  }, [showFps, gpu]);
 
   const heapMb =
     typeof performance !== "undefined" &&

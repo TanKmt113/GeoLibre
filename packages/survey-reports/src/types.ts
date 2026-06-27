@@ -13,6 +13,8 @@ export type ReportFormat = "pdf" | "xlsx" | "csv";
 export interface ReportOptions {
   title?: string;
   includeHeader?: boolean;
+  /** Re-run traverse when no persisted COGO job is available. */
+  traverseInput?: Record<string, unknown>;
 }
 
 export interface ReportRequest {

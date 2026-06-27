@@ -73,10 +73,32 @@ export type CadImportRequest = {
   options?: Record<string, unknown>;
 };
 
+export type CadImportDwgRequest = {
+  kind: "cad-import-dwg";
+  jobId: string;
+  buffer: ArrayBuffer;
+  options?: Record<string, unknown>;
+};
+
 export type CadProbeRequest = {
   kind: "cad-probe-dxf";
   jobId: string;
   buffer: ArrayBuffer;
+};
+
+export type CadExportRequest = {
+  kind: "cad-export-dxf";
+  jobId: string;
+  features: GeoJSON.Feature[];
+  layers: Array<{ name: string; color?: number; linetype?: string }>;
+  options?: { metricUnits?: boolean };
+};
+
+export type CogoRunRequest = {
+  kind: "cogo-run";
+  jobId: string;
+  op: string;
+  input: Record<string, unknown>;
 };
 
 export type ProcessingRequest =
@@ -87,7 +109,10 @@ export type ProcessingRequest =
   | ExportRequest
   | ValidateRequest
   | CadImportRequest
-  | CadProbeRequest;
+  | CadImportDwgRequest
+  | CadProbeRequest
+  | CadExportRequest
+  | CogoRunRequest;
 
 export interface WorkerPoolConfig {
   maxConcurrent: number;

@@ -40,3 +40,23 @@ export interface TopologyOperationJob {
 }
 
 export type RepairStrategy = "buffer-zero" | "make-valid";
+
+export type TopologyUnits = "meters" | "kilometers" | "miles";
+
+export interface TopologyInputMap {
+  union: { features: GeoJSON.Feature[] };
+  difference: { a: GeoJSON.Feature; b: GeoJSON.Feature };
+  buffer: { feature: GeoJSON.Feature; distance: number; units?: TopologyUnits };
+  intersection: { a: GeoJSON.Feature; b: GeoJSON.Feature };
+  split: { polygon: GeoJSON.Feature; cutter: GeoJSON.LineString };
+  merge: { features: GeoJSON.Feature[] };
+  validate: { features: GeoJSON.Feature[] };
+  repair: { feature: GeoJSON.Feature; strategy?: RepairStrategy };
+}
+
+export interface TopologyResult {
+  op: TopologyOp;
+  features: GeoJSON.Feature[];
+  featureCount: number;
+  validation?: TopologyValidationReport;
+}

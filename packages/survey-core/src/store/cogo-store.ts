@@ -8,6 +8,8 @@ export interface CogoJobSummary {
   createdAt: number;
   metrics?: Record<string, number>;
   error?: string;
+  input?: Record<string, unknown>;
+  result?: Record<string, unknown>;
 }
 
 const MAX_JOBS = 20;

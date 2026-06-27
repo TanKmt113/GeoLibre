@@ -11,3 +11,5 @@ export {
 } from "./dxf/style-extractor.js";
 export { mapDxfToFeatures } from "./dxf/entity-mapper.js";
 export { expandBlockInserts } from "./dxf/block-expander.js";
+export { writeDxf } from "./dxf/writer.js";
+export { collectLayersFromFeatures } from "./dxf/layer-writer.js";

@@ -9,6 +9,8 @@ import {
 } from "../types/index.js";
 import type { ProjectSettings } from "../types/settings.js";
 import { DEFAULT_PROJECT_SETTINGS } from "../types/settings.js";
+import type { SceneConfig } from "../types/phase5.js";
+import { DEFAULT_SCENE_CONFIG } from "../types/phase5.js";
 import type { LayerStateSnapshot } from "../store/cad-store.js";
 import type { PrintLayout } from "../types/phase4.js";
 import type { ProcessingJobSummary } from "./processing-job-summaries.js";
@@ -57,6 +59,7 @@ export function serializeProject(state: {
   dockLayout: DockLayout;
   createdAt?: string;
   processingJobSummaries?: ProcessingJobSummary[];
+  printLayouts?: PrintLayout[];
 }): ProjectRecord {
   const now = new Date().toISOString();
   return {
@@ -71,6 +74,7 @@ export function serializeProject(state: {
     dockLayout: state.dockLayout,
     mapView: state.mapView,
     processingJobSummaries: state.processingJobSummaries,
+    printLayouts: state.printLayouts ?? [],
   };
 }
 
@@ -80,7 +84,8 @@ export function deserializeProject(record: ProjectRecord): ProjectRecord {
     version !== SCHEMA &&
     version !== "1.0.0" &&
     version !== "1.1.0" &&
-    version !== "1.2.0"
+    version !== "1.2.0" &&
+    version !== "1.3.0"
   ) {
     throw new Error(`Unsupported schema: ${record.schemaVersion}`);
   }
@@ -90,12 +95,26 @@ export function deserializeProject(record: ProjectRecord): ProjectRecord {
     migrated = { ...migrated, schemaVersion: "1.2.0" };
   }
   if (migrated.schemaVersion === "1.2.0") {
+    migrated = { ...migrated, schemaVersion: "1.3.0" };
+  }
+  if (migrated.schemaVersion === "1.3.0") {
     migrated = { ...migrated, schemaVersion: SCHEMA };
   }
+  const baseSettings = migrated.settings ?? {};
+  const sceneConfig: SceneConfig = {
+    ...DEFAULT_SCENE_CONFIG,
+    ...(baseSettings.sceneConfig ?? {}),
+  };
   return {
     ...migrated,
     schemaVersion: SCHEMA,
-    settings: { ...DEFAULT_PROJECT_SETTINGS, ...migrated.settings },
+    settings: {
+      ...DEFAULT_PROJECT_SETTINGS,
+      ...baseSettings,
+      sceneConfig,
+      cacheBudgetMb: baseSettings.cacheBudgetMb ?? 512,
+      defaultViewMode: baseSettings.defaultViewMode ?? sceneConfig.viewMode,
+    },
     dockLayout: { ...DEFAULT_DOCK_LAYOUT, ...migrated.dockLayout },
     mapView: { ...DEFAULT_MAP_VIEW, ...migrated.mapView },
     layers: migrated.layers.map(normalizeLayerCrsMetadata),

@@ -1,5 +1,6 @@
 import type { ExportFormat } from "../types.js";
 import { writeCsv } from "./csv.js";
+import { writeDxfRows } from "./dxf.js";
 import { writeExcel } from "./excel.js";
 import { writeGeoJson } from "./geojson.js";
 import { writeGpx, writeKml } from "./kml-gpx.js";
@@ -23,8 +24,9 @@ export function runExport(input: ExportWriterInput): ExportWriterResult {
       return writeKml(input);
     case "gpx":
       return writeGpx(input);
-    case "shapefile":
     case "dxf":
+      return writeDxfRows(input);
+    case "shapefile":
     case "dwg":
       return writeStub(input.format);
     default:

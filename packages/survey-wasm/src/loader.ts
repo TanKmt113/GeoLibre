@@ -5,7 +5,13 @@ export type WasmModuleId =
   | "coordinate"
   | "duckdb"
   | "topology"
-  | "cad";
+  | "cad"
+  | "lidar"
+  | "raster"
+  | "terrain"
+  | "mesh"
+  | "contour"
+  | "volume";
 
 export type EngineBackend = "js" | "wasm";
 
@@ -69,6 +75,46 @@ export class WasmBridge {
     const m = await this.loader.load(moduleId);
     return m.call("ping", {});
   }
+
+  /** Ping survey engine WASM slots. */
+  async pingEngines(): Promise<
+    Partial<
+      Record<
+        | "cogo"
+        | "topology"
+        | "cad"
+        | "coordinate"
+        | "lidar"
+        | "raster"
+        | "terrain"
+        | "mesh"
+        | "contour"
+        | "volume",
+        { status: string; backend: EngineBackend }
+      >
+    >
+  > {
+    const ids = [
+      "cogo",
+      "topology",
+      "cad",
+      "coordinate",
+      "lidar",
+      "raster",
+      "terrain",
+      "mesh",
+      "contour",
+      "volume",
+    ] as const;
+    const out: Partial<
+      Record<(typeof ids)[number], { status: string; backend: EngineBackend }>
+    > = {};
+    for (const id of ids) {
+      out[id] = await this.ping(id);
+    }
+    return out;
+  }
+
   async createEngineBackend(
     moduleId: WasmModuleId,
   ): Promise<EngineBackend> {

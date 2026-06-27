@@ -1,9 +1,15 @@
-import type { LayerNode, StyleDefinition, BBox, GeoFeature } from "@survey/core";
+import type { LayerNode, BBox, GeoFeature, StyleDefinition } from "@survey/core";
 import type { VectorLayerData } from "@survey/core";
 import { MAP_FEATURE_SYNC_CAP, MAP_HIGHLIGHT_SPARSE_THRESHOLD } from "@survey/core";
 import type maplibregl from "maplibre-gl";
 import { spatialIndex } from "@survey/spatial";
 import { toMapLibreLayers } from "./style/maplibre-style.js";
+import {
+  linetypeToDashArray,
+  resolveCadLinetype,
+  resolveCadMapStyle,
+  resolveCadMapVisible,
+} from "./cad-style-resolve.js";
 
 export interface LayerSyncDeps {
   getLayers: () => LayerNode[];
@@ -16,11 +22,31 @@ export class LayerSyncController {
   private synced = new Set<string>();
   private styleHashes = new Map<string, string>();
   private debounceTimer: ReturnType<typeof setTimeout> | null = null;
+  private styleReady = false;
+  private pendingSync = false;
+  private pendingFitBounds: BBox | null = null;
+  private onStyleReady: (() => void) | null = null;
 
   constructor(
     private map: maplibregl.Map,
     private deps: LayerSyncDeps,
-  ) {}
+  ) {
+    const markReady = () => {
+      this.styleReady = true;
+      if (this.pendingSync) this.sync();
+      if (this.pendingFitBounds) {
+        const bounds = this.pendingFitBounds;
+        this.pendingFitBounds = null;
+        this.fitBounds(bounds);
+      }
+    };
+    this.onStyleReady = markReady;
+    if (this.map.isStyleLoaded()) {
+      markReady();
+    } else {
+      this.map.once("load", markReady);
+    }
+  }
 
   syncDebounced(): void {
     if (this.debounceTimer) clearTimeout(this.debounceTimer);
@@ -28,13 +54,19 @@ export class LayerSyncController {
   }
 
   sync(): void {
+    if (!this.styleReady) {
+      this.pendingSync = true;
+      return;
+    }
+    this.pendingSync = false;
+
     const layers = this.deps.getLayers().filter((l) => l.type === "vector");
     const visibleIds = new Set(
-      layers.filter((l) => l.visible).map((l) => l.id),
+      layers.filter((l) => resolveCadMapVisible(l)).map((l) => l.id),
     );
 
     for (const layer of layers) {
-      if (!layer.visible) {
+      if (!resolveCadMapVisible(layer)) {
         this.removeLayer(layer.id);
         continue;
       }
@@ -42,7 +74,13 @@ export class LayerSyncController {
       const meta = layer.metadata as Record<string, unknown>;
       const pendingWizard = meta.crsPendingWizard === true;
       const hasAssignment = Boolean(meta.crsAssignment);
-      if (pendingWizard && !hasAssignment) {
+      const statsBounds = (meta.stats as { bounds?: BBox } | undefined)?.bounds;
+      const displayableWhilePending =
+        pendingWizard &&
+        !hasAssignment &&
+        statsBounds &&
+        isValidWgs84Bounds(statsBounds);
+      if (pendingWizard && !hasAssignment && !displayableWhilePending) {
         if (this.synced.has(layer.id)) this.removeLayer(layer.id);
         continue;
       }
@@ -55,8 +93,11 @@ export class LayerSyncController {
 
       const sourceId = `survey-source-${layer.id}`;
       const fc = this.toFeatureCollection(data);
-      const style = (layer.metadata.style ?? {}) as StyleDefinition;
-      const styleKey = JSON.stringify(style);
+      const style = resolveCadMapStyle(layer);
+      const styleKey = JSON.stringify({
+        style,
+        linetype: resolveCadLinetype(layer),
+      });
       const prevHash = this.styleHashes.get(layer.id);
 
       if (!this.map.getSource(sourceId)) {
@@ -68,6 +109,7 @@ export class LayerSyncController {
         for (const spec of toMapLibreLayers(layer.id, style)) {
           this.map.addLayer({ ...spec, layout: { visibility: "visible" } });
         }
+        this.applyCadLinetype(layer.id, resolveCadLinetype(layer));
         this.synced.add(layer.id);
         this.styleHashes.set(layer.id, styleKey);
       } else {
@@ -78,12 +120,13 @@ export class LayerSyncController {
           for (const spec of toMapLibreLayers(layer.id, style)) {
             this.map.addLayer({ ...spec, layout: { visibility: "visible" } });
           }
+          this.applyCadLinetype(layer.id, resolveCadLinetype(layer));
           this.styleHashes.set(layer.id, styleKey);
         }
       }
 
-      const opacity = layer.opacity;
-      this.setLayerOpacity(layer.id, opacity);
+      const opacity = Math.max(0, Math.min(1, layer.opacity));
+      this.setLayerOpacity(layer.id, opacity, style);
 
       void this.rebuildSpatialIndex(layer.id, data);
     }
@@ -94,12 +137,17 @@ export class LayerSyncController {
   }
 
   fitBounds(bbox: BBox): void {
+    if (!this.styleReady) {
+      this.pendingFitBounds = bbox;
+      return;
+    }
+    if (!isValidWgs84Bounds(bbox)) return;
     this.map.fitBounds(
       [
         [bbox[0], bbox[1]],
         [bbox[2], bbox[3]],
       ],
-      { padding: 40, duration: 800 },
+      { padding: 40, duration: 800, maxZoom: 18 },
     );
   }
 
@@ -164,21 +212,49 @@ export class LayerSyncController {
 
   destroy(): void {
     if (this.debounceTimer) clearTimeout(this.debounceTimer);
+    if (this.onStyleReady) {
+      this.map.off("load", this.onStyleReady);
+      this.onStyleReady = null;
+    }
     for (const id of [...this.synced]) this.removeLayer(id);
   }
 
-  private setLayerOpacity(layerId: string, opacity: number): void {
+  private applyCadLinetype(layerId: string, linetype?: string): void {
+    const dash = linetypeToDashArray(linetype);
     const prefix = `survey-layer-${layerId}`;
     const style = this.map.getStyle();
     if (!style?.layers) return;
     for (const l of style.layers) {
+      if (!l.id.startsWith(prefix) || l.type !== "line") continue;
+      if (dash) {
+        this.map.setPaintProperty(l.id, "line-dasharray", dash);
+      } else {
+        this.map.setPaintProperty(l.id, "line-dasharray", undefined);
+      }
+    }
+  }
+
+  private setLayerOpacity(
+    layerId: string,
+    layerOpacity: number,
+    style: StyleDefinition,
+  ): void {
+    const prefix = `survey-layer-${layerId}`;
+    const styleLayers = this.map.getStyle()?.layers;
+    if (!styleLayers) return;
+    for (const l of styleLayers) {
       if (!l.id.startsWith(prefix)) continue;
       if (l.type === "circle") {
-        this.map.setPaintProperty(l.id, "circle-opacity", opacity);
+        const base = style.point?.opacity ?? 1;
+        this.map.setPaintProperty(l.id, "circle-opacity", base * layerOpacity);
       } else if (l.type === "line") {
-        this.map.setPaintProperty(l.id, "line-opacity", opacity);
+        const lineBase = l.id.endsWith("-outline") ? 1 : (style.line?.opacity ?? 1);
+        this.map.setPaintProperty(l.id, "line-opacity", lineBase * layerOpacity);
       } else if (l.type === "fill") {
-        this.map.setPaintProperty(l.id, "fill-opacity", opacity);
+        const base = style.polygon?.fillOpacity ?? 0;
+        this.map.setPaintProperty(l.id, "fill-opacity", base * layerOpacity);
+      } else if (l.type === "symbol") {
+        this.map.setPaintProperty(l.id, "text-opacity", layerOpacity);
       }
     }
   }
@@ -248,4 +324,12 @@ export class LayerSyncController {
     for (const chunk of data.chunks) n += chunk.length;
     return n;
   }
+}
+
+function isValidWgs84Bounds(bbox: BBox): boolean {
+  const [west, south, east, north] = bbox;
+  if (![west, south, east, north].every(Number.isFinite)) return false;
+  if (west < -180 || east > 180 || south < -90 || north > 90) return false;
+  if (west >= east || south >= north) return false;
+  return true;
 }

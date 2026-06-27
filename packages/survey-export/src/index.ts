@@ -20,3 +20,23 @@ export function createExportStack(
 }
 
 export type CreateExportStack = typeof createExportStack;
+export {
+  Export3DEngine,
+  createExport3dStack,
+  EXPORT_3D_FORMATS,
+  type Export3DEngineDeps,
+  type Export3DFormat,
+  type Export3DFormatDescriptor,
+  type SceneReportOptions,
+} from "./export-3d-engine.js";
+export { lasExportStub, LasExportNotAvailableError } from "./writers/las-export-stub.js";
+export {
+  captureCanvasViewport,
+  viewportDataUrlToBlob,
+  viewportFileName,
+} from "./writers/scene-snapshot.js";
+export { writeDerivedGeoTiff } from "./writers/geotiff.js";
+export {
+  exportProfileCsv,
+  exportProfilePdf,
+} from "./writers/profile-export.js";

@@ -2,6 +2,8 @@ import type maplibregl from "maplibre-gl";
 
 export interface BoxSelectHandlers {
   onComplete: (bbox: [number, number, number, number]) => void;
+  /** When provided, box drag starts only if this returns true (e.g. selection mode is "box"). */
+  canStart?: (e: maplibregl.MapMouseEvent) => boolean;
 }
 
 export function attachBoxSelect(
@@ -18,7 +20,11 @@ export function attachBoxSelect(
   parent?.appendChild(box);
 
   const onMouseDown = (e: maplibregl.MapMouseEvent) => {
-    if (e.originalEvent.shiftKey !== true) return;
+    if (handlers.canStart) {
+      if (!handlers.canStart(e)) return;
+    } else if (e.originalEvent.shiftKey !== true) {
+      return;
+    }
     e.preventDefault();
     start = e.point;
     box.style.display = "block";

@@ -16,6 +16,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useTranslation } from "react-i18next";
 import { useSurveyServices } from "@/core/providers";
+import { TerrainDerivativePanel } from "@/modules/terrain/terrain-derivative-panel";
 import { IconFolder, IconGrip, IconTable, IconTrash, IconZoom } from "@/components/icons";
 
 interface LayerRowProps {
@@ -39,10 +40,13 @@ export function LayerRow({ layer, depth = 0 }: LayerRowProps) {
 
   const zoomToLayer = () => {
     const stats = (layer.metadata as { stats?: LayerStats }).stats;
-    if (!stats?.bounds) return;
+    const bounds =
+      stats?.bounds ??
+      (layer.metadata as { bounds?: [number, number, number, number] }).bounds;
+    if (!bounds) return;
     const prevView = useProjectStore.getState().mapView;
     void commands.execute(
-      createZoomToLayerCommand(layer.id, stats.bounds, prevView),
+      createZoomToLayerCommand(layer.id, bounds, prevView),
     );
   };
 
@@ -94,7 +98,7 @@ export function LayerRow({ layer, depth = 0 }: LayerRowProps) {
           <span className="rounded bg-[var(--survey-panel-header)] px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-[var(--survey-text-muted)]">
             {layer.type}
           </span>
-          {layer.type === "vector" && (
+          {(layer.type === "vector" || layer.type === "terrain") && (
             <div className="flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100">
               <IconButton
                 label={t("layer.zoomTo", "Zoom to layer")}
@@ -105,6 +109,7 @@ export function LayerRow({ layer, depth = 0 }: LayerRowProps) {
               >
                 <IconZoom />
               </IconButton>
+              {layer.type === "vector" ? (
               <IconButton
                 label={t("attribute.open", "Open attribute table")}
                 onClick={(e) => {
@@ -114,6 +119,7 @@ export function LayerRow({ layer, depth = 0 }: LayerRowProps) {
               >
                 <IconTable />
               </IconButton>
+              ) : null}
             </div>
           )}
           <IconButton
@@ -128,12 +134,31 @@ export function LayerRow({ layer, depth = 0 }: LayerRowProps) {
             <IconTrash />
           </IconButton>
         </div>
-        {!isGroup && (
-          <div className="px-3 pb-2 pl-9">
+        {!isGroup && layer.opacity < 0.05 ? (
+          <div className="flex items-center justify-between gap-2 px-3 pb-2 pl-9">
+            <span className="text-[10px] text-[var(--survey-danger)]">
+              {t("layer.opacityHidden", "Hidden (0% opacity)")}
+            </span>
+            <button
+              type="button"
+              className="text-[10px] font-medium text-[var(--survey-primary)] hover:underline"
+              onClick={(e) => {
+                e.stopPropagation();
+                void commands.execute(
+                  createSetOpacityCommand(layer.id, 1, layer.opacity),
+                );
+              }}
+            >
+              {t("layer.opacityRestore", "Show")}
+            </button>
+          </div>
+        ) : null}
+        {!isGroup && layer.opacity >= 0.05 ? (
+          <div className="flex items-center gap-2 px-3 pb-2 pl-9">
             <input
               type="range"
-              className="survey-range"
-              min={0}
+              className="survey-range min-w-0 flex-1"
+              min={5}
               max={100}
               value={Math.round(layer.opacity * 100)}
               onClick={(e) => e.stopPropagation()}
@@ -144,8 +169,16 @@ export function LayerRow({ layer, depth = 0 }: LayerRowProps) {
                 );
               }}
             />
+            <span className="w-8 shrink-0 text-right text-[10px] tabular-nums text-[var(--survey-text-muted)]">
+              {Math.round(layer.opacity * 100)}%
+            </span>
           </div>
-        )}
+        ) : null}
+        {layer.type === "terrain" && selected ? (
+          <div className="px-3 pb-2 pl-9">
+            <TerrainDerivativePanel layerId={layer.id} />
+          </div>
+        ) : null}
       </div>
       {children.map((child) => (
         <LayerRow key={child.id} layer={child} depth={depth + 1} />

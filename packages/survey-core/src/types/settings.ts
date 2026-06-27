@@ -38,6 +38,10 @@ export interface ProjectSettings {
   };
   defaultPrintDpi?: number;
   measurementPersist?: boolean;
+  /** Phase 5: 3D scene configuration */
+  sceneConfig?: import("./phase5.js").SceneConfig;
+  cacheBudgetMb?: number;
+  defaultViewMode?: import("./phase5.js").ViewMode;
 }
 
 export const DEFAULT_APP_SETTINGS: AppSettings = {

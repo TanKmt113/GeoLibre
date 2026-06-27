@@ -1,0 +1,156 @@
+/* Unified compass + basemap control (single MapLibre ctrl-group). */
+.maplibregl-ctrl.survey-map-tools {
+  position: relative;
+  overflow: visible;
+}
+
+/* Override MapLibre default button box (padding/display) for pixel-perfect centering. */
+.maplibregl-ctrl.survey-map-tools > button.survey-map-tools__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 29px;
+  height: 29px;
+  min-width: 29px;
+  min-height: 29px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  line-height: 0;
+  background: transparent;
+  color: #1f2a37;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.survey-map-tools__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 29px;
+  height: 29px;
+  min-width: 29px;
+  min-height: 29px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  line-height: 0;
+  background: transparent;
+  color: #1f2a37;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.survey-map-tools__btn:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+.survey-map-tools__btn--active {
+  background-color: #2563eb;
+  color: #fff;
+}
+
+.survey-map-tools__btn--active:hover {
+  background-color: #1d4ed8;
+}
+
+.survey-map-tools__btn--basemap > svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  pointer-events: none;
+  /* Layers glyph is slightly top-heavy in the 24×24 viewBox. */
+  transform: translateY(1px);
+}
+
+.survey-map-tools__compass {
+  display: block;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  transform-origin: 50% 50%;
+  pointer-events: none;
+}
+
+/* Bottom sheet — mounted on .maplibregl-map, NOT inside ctrl-group. */
+.survey-map-tools__panel {
+  position: absolute;
+  left: 50%;
+  bottom: 20px;
+  z-index: 5;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+  max-width: min(92vw, 640px);
+  padding: 12px 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow:
+    0 4px 24px rgba(0, 0, 0, 0.14),
+    0 0 0 1px rgba(0, 0, 0, 0.06);
+  transform: translateX(-50%);
+  scrollbar-width: thin;
+}
+
+.survey-map-tools__panel[hidden] {
+  display: none !important;
+}
+
+.survey-map-tools__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 8px;
+  width: 76px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: center;
+  color: #334155;
+}
+
+.survey-map-tools__item:hover .survey-map-tools__item-thumb {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.survey-map-tools__item--active .survey-map-tools__item-thumb {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.survey-map-tools__item-thumb {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  pointer-events: none;
+}
+
+.survey-map-tools__item-label {
+  display: block;
+  width: 100%;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 12px;
+  line-height: 1.3;
+  font-weight: 500;
+  white-space: normal;
+  word-break: keep-all;
+  pointer-events: none;
+}
+
+.maplibregl-ctrl-top-right .maplibregl-ctrl.survey-map-tools {
+  overflow: visible;
+}

@@ -4,6 +4,7 @@ import { GeometryEngine } from "./geometry-engine.js";
 
 export { GeometryEngine } from "./geometry-engine.js";
 export { runGeometryOperation, estimateWorkload } from "./operations/index.js";
+export * from "./edit-ops.js";
 export * from "./types.js";
 
 export function createGeometryStack(

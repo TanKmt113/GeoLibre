@@ -22,6 +22,9 @@ export function SelectionToolbar() {
           {t("selection.box", "Box")}
         </ButtonGroupItem>
       </ButtonGroup>
+      <span className="hidden text-[10px] text-[var(--survey-text-muted)] lg:inline">
+        {t("selection.hint")}
+      </span>
       {count > 0 && (
         <button
           type="button"

@@ -1,18 +1,26 @@
 import type { IControl, Map } from "maplibre-gl";
 
-/** Simple compass control showing map bearing. */
+/** Compass control — resets bearing/pitch to north-up (MapLibre IControl). */
 export class CompassControl implements IControl {
   private container!: HTMLElement;
+  private button!: HTMLButtonElement;
   private map!: Map;
 
   onAdd(map: Map): HTMLElement {
     this.map = map;
     this.container = document.createElement("div");
-    this.container.className =
-      "maplibregl-ctrl maplibregl-ctrl-group cursor-pointer";
-    this.container.innerHTML =
-      '<button type="button" title="Reset bearing" style="width:29px;height:29px;font-size:14px">🧭</button>';
-    this.container.onclick = () => map.easeTo({ bearing: 0, pitch: 0 });
+    this.container.className = "maplibregl-ctrl maplibregl-ctrl-group";
+
+    this.button = document.createElement("button");
+    this.button.type = "button";
+    this.button.title = "Reset bearing";
+    this.button.setAttribute("aria-label", "Reset bearing");
+    this.button.textContent = "🧭";
+    this.button.style.cssText =
+      "width:29px;height:29px;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;";
+    this.button.addEventListener("click", this.onClick);
+
+    this.container.appendChild(this.button);
     map.on("rotate", this.update);
     map.on("pitch", this.update);
     this.update();
@@ -20,14 +28,20 @@ export class CompassControl implements IControl {
   }
 
   onRemove(): void {
+    this.button.removeEventListener("click", this.onClick);
     this.map.off("rotate", this.update);
     this.map.off("pitch", this.update);
     this.container.remove();
   }
 
+  private onClick = (e: MouseEvent): void => {
+    e.preventDefault();
+    e.stopPropagation();
+    this.map.resetNorthPitch();
+  };
+
   private update = (): void => {
-    const bearing = Math.round(this.map.getBearing());
-    const btn = this.container.querySelector("button");
-    if (btn) btn.style.transform = `rotate(${-bearing}deg)`;
+    const bearing = this.map.getBearing();
+    this.button.style.transform = `rotate(${-bearing}deg)`;
   };
 }

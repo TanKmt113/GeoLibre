@@ -2,8 +2,13 @@ import {
   DEFAULT_DOCK_LAYOUT,
   DEFAULT_MAP_VIEW,
   DEFAULT_PROJECT_SETTINGS,
+  type ProjectTemplate,
 } from "@survey/core";
 import { ProjectRepository, serializeProject } from "@survey/core";
+import {
+  layersFromTemplate,
+  TemplatePicker,
+} from "@/modules/templates/template-picker";
 import { Button, Dialog } from "@survey/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -16,6 +21,7 @@ export function ProjectGallery() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
+  const [template, setTemplate] = useState<ProjectTemplate | null>(null);
   const [projects, setProjects] = useState(repo.list());
 
   const refresh = () => setProjects(repo.list());
@@ -26,9 +32,11 @@ export function ProjectGallery() {
       id,
       name: name || `Project ${projects.length + 1}`,
       description: "",
-      layers: [],
+      layers: template ? layersFromTemplate(template) : [],
       mapView: DEFAULT_MAP_VIEW,
-      settings: DEFAULT_PROJECT_SETTINGS,
+      settings: template
+        ? { ...DEFAULT_PROJECT_SETTINGS, coordinateSystemId: template.crs }
+        : DEFAULT_PROJECT_SETTINGS,
       dockLayout: DEFAULT_DOCK_LAYOUT,
     });
     repo.save(record);
@@ -88,6 +96,12 @@ export function ProjectGallery() {
             data-testid="project-name-input"
           />
         </label>
+        <div className="mt-4">
+          <TemplatePicker
+            selectedId={template?.id}
+            onSelect={setTemplate}
+          />
+        </div>
       </Dialog>
     </div>
   );

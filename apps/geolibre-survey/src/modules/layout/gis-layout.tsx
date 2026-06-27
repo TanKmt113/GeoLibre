@@ -6,6 +6,7 @@ import { useImportEvents } from "@/modules/import/use-import-events";
 import { PropertyPanel } from "@/modules/layout/property-panel";
 import { SurveyToolbar } from "@/modules/layout/toolbar";
 import { SurveyStatusBar } from "@/modules/layout/status-bar";
+import { CadImportActionsProvider } from "@/modules/import/cad-import-host";
 import { AttributeTable } from "@/modules/attribute/attribute-table";
 import { LayerPanel } from "@/modules/layer/layer-panel";
 import { MapCanvas } from "@/modules/map/map-canvas";
@@ -30,6 +31,7 @@ export function GisLayout() {
   useImportEvents();
 
   return (
+    <CadImportActionsProvider>
     <Dock className="h-full">
       <ImportFileHost />
       <CrsWizardHost />
@@ -75,8 +77,10 @@ export function GisLayout() {
               <PanelResizeHandle className="survey-resize-handle w-1" />
               <ResizePanel defaultSize={22} minSize={15} className="min-w-[200px]">
                 <DockPanel>
-                  <div className="flex h-full flex-col">
-                    <PropertyPanel />
+                  <div className="flex h-full min-h-0 flex-col bg-[var(--survey-surface)]">
+                    <div className="min-h-0 flex-1 overflow-hidden">
+                      <PropertyPanel />
+                    </div>
                     <TaskQueuePanel />
                     {developerMode ? <DevToolsPanel /> : null}
                   </div>
@@ -88,6 +92,7 @@ export function GisLayout() {
         <SurveyStatusBar />
       </div>
     </Dock>
+    </CadImportActionsProvider>
   );
 }
 

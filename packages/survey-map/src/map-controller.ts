@@ -1,6 +1,7 @@
 import maplibregl from "maplibre-gl";
-import type { MapViewState } from "@survey/core";
-import { getBasemapStyleUrl } from "./basemaps.js";
+import type { MapViewState, ViewMode } from "@survey/core";
+import { getBasemapStyle } from "./basemaps.js";
+import "./controls/map-tools.css";
 
 export interface MapControllerOptions {
   container: HTMLElement;
@@ -25,14 +26,18 @@ export class MapController {
     const { container, basemapId = "openfreemap", initialView } = this.options;
     this.map = new maplibregl.Map({
       container,
-      style: getBasemapStyleUrl(basemapId),
+      style: getBasemapStyle(basemapId),
       center: initialView?.center ?? [105.8342, 21.0278],
       zoom: initialView?.zoom ?? 6,
       bearing: initialView?.bearing ?? 0,
       pitch: initialView?.pitch ?? 0,
+      canvasContextAttributes: { preserveDrawingBuffer: true },
     });
 
-    this.map.addControl(new maplibregl.NavigationControl(), "top-right");
+    this.map.addControl(
+      new maplibregl.NavigationControl({ showCompass: false }),
+      "top-right",
+    );
     this.map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
 
     if (this.options.showFps) {
@@ -54,6 +59,20 @@ export class MapController {
       bearing: view.bearing,
       pitch: view.pitch,
     });
+  }
+
+  /** Apply Phase 5 view mode pitch (2d / 2.5d / 3d). */
+  applyViewMode(mode: ViewMode, animate = true): void {
+    if (!this.map) return;
+    const pitch = mode === "2d" ? 0 : mode === "2.5d" ? 45 : 60;
+    const move = animate ? this.map.easeTo.bind(this.map) : this.map.jumpTo.bind(this.map);
+    move({ pitch, duration: animate ? 500 : 0 });
+  }
+
+  /** Swap basemap style without recreating the map instance. */
+  setBasemap(basemapId: string): void {
+    if (!this.map) return;
+    this.map.setStyle(getBasemapStyle(basemapId));
   }
 
   destroy(): void {

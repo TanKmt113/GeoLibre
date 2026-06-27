@@ -15,6 +15,7 @@ const DEFAULT_OPTIONS: DxfImportOptionsState = {
 interface DxfImportOptionsDialogProps {
   open: boolean;
   fileName: string | null;
+  format?: "dxf" | "dwg";
   onClose: () => void;
   onConfirm: (options: DxfImportOptionsState) => void;
 }
@@ -22,16 +23,22 @@ interface DxfImportOptionsDialogProps {
 export function DxfImportOptionsDialog({
   open,
   fileName,
+  format = "dxf",
   onClose,
   onConfirm,
 }: DxfImportOptionsDialogProps) {
   const { t } = useTranslation();
   const [options, setOptions] = useState<DxfImportOptionsState>(DEFAULT_OPTIONS);
 
+  const title =
+    format === "dwg"
+      ? t("cad.dwg.importTitle", "Import DWG")
+      : t("cad.import.title", "Import DXF");
+
   return (
     <Dialog
       open={open}
-      title={t("cad.import.title", "Import DXF")}
+      title={title}
       onClose={onClose}
       testId="dxf-import-dialog"
       footer={

@@ -64,6 +64,27 @@ export interface DxfProbeResult {
   entityCount: number;
 }
 
+export type ExportScope = "all" | "filtered" | "selected";
+
+export interface DxfExportRequest {
+  layerIds: string[];
+  crs: string;
+  scope?: ExportScope;
+  selectedFeatureIds?: string[];
+  includeBlocks?: boolean;
+  metricUnits?: boolean;
+}
+
+export interface DxfExportOptions {
+  version?: string;
+  metricUnits?: boolean;
+}
+
+export interface DxfWriteInput {
+  features: GeoJSON.Feature[];
+  layers: ImportedCadLayer[];
+}
+
 export interface CadDrawingImport {
   id: string;
   sourcePath?: string;

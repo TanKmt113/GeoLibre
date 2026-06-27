@@ -15,9 +15,8 @@ import {
   useSensors,
 } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { openImportFilePicker } from "@/modules/import/import-file-picker";
 import { LayerRow } from "@/modules/layer/layer-row";
-import { IconPlus, IconUpload } from "@/components/icons";
+import { IconPlus } from "@/components/icons";
 import { useTranslation } from "react-i18next";
 import { useSurveyServices } from "@/core/providers";
 
@@ -53,17 +52,7 @@ export function LayerPanel() {
 
   return (
     <Panel title={t("layer.panel")} data-testid="layer-panel">
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-[var(--survey-border)] p-2.5">
-        <Button
-          size="sm"
-          variant="primary"
-          onClick={() => openImportFilePicker()}
-          data-testid="layer-import-btn"
-        >
-          <span className="mr-1 inline-flex"><IconUpload /></span>
-          {t("import.open", "Import")}
-        </Button>
-        <div className="mx-0.5 h-5 w-px bg-[var(--survey-border)]" />
+      <div className="flex flex-wrap items-center gap-1 border-b border-[var(--survey-border)] p-2">
         {ADD_TYPES.map((type) => (
           <Button
             key={type}

@@ -1,6 +1,7 @@
 import type {
   CadImportResult,
   CadLayerMetadata,
+  DxfExportRequest,
   DxfImportOptions,
   ImportedCadLayer,
 } from "./types.js";
@@ -23,13 +24,20 @@ import type { CrsDetector } from "@survey/coords";
 import type { Proj4Transformer } from "@survey/coords";
 import type { WorkerManager } from "@survey/workers";
 import { detectGeometryType } from "./geo/geometry-detect.js";
+import { hasCadTextLabels } from "./geo/cad-text-detect.js";
 import { calculateBounds } from "./geo/bounds.js";
 import { buildCadStyle } from "./styles/cad-style.js";
+import { initCadLayerFromImport } from "./cad-layer-sync.js";
 import {
   isProjectedGridCoords,
   reprojectFeatures,
   sampleCoordsFromFeatures,
 } from "./geo/reproject-features.js";
+import {
+  DwgAdapterError,
+  type DwgImportOptions,
+} from "./dwg/adapter-contract.js";
+import type { DwgAdapterRegistry } from "./dwg/adapter-registry.js";
 
 export interface CadImportEngineDeps {
   workers: WorkerManager;
@@ -38,10 +46,16 @@ export interface CadImportEngineDeps {
   databaseManager?: DatabaseManager;
   crsDetector?: CrsDetector;
   transformer?: Proj4Transformer;
+  dwgRegistry: DwgAdapterRegistry;
 }
 
 export interface CadImportFileOptions extends DxfImportOptions {
   fileName: string;
+}
+
+export interface DwgImportFileOptions extends DwgImportOptions {
+  fileName: string;
+  adapterId?: string;
 }
 
 export class CadImportEngine {
@@ -91,6 +105,90 @@ export class CadImportEngine {
     return result;
   }
 
+  async importDwg(
+    buffer: ArrayBuffer,
+    options: DwgImportFileOptions,
+  ): Promise<CadImportResult> {
+    const adapter =
+      (options.adapterId
+        ? this.deps.dwgRegistry.get(options.adapterId)
+        : undefined) ?? this.deps.dwgRegistry.getDefault();
+
+    if (!adapter) {
+      throw new DwgAdapterError(
+        "DWG_ADAPTER_NOT_CONFIGURED",
+        "No DWG adapter is registered",
+      );
+    }
+
+    if (
+      adapter.capabilities.cloudBased &&
+      adapter.capabilities.requiresConsent &&
+      !options.consentToken
+    ) {
+      throw new DwgAdapterError(
+        "DWG_CONSENT_REQUIRED",
+        "Cloud DWG adapter requires user consent before upload",
+      );
+    }
+
+    const jobId = crypto.randomUUID();
+    this.deps.bus.publish("cad.import.started", {
+      jobId,
+      filename: options.fileName,
+    });
+
+    const unsub = this.deps.bus.subscribe("worker.progress", (payload) => {
+      if (payload.jobId !== jobId) return;
+      this.deps.bus.publish("cad.import.progress", {
+        jobId,
+        percent: payload.percent,
+      });
+    });
+
+    let result: CadImportResult;
+    try {
+      if (adapter.id === "libredwg") {
+        if (!adapter.capabilities.import) {
+          throw new DwgAdapterError(
+            "DWG_ADAPTER_NOT_CONFIGURED",
+            "LibreDWG adapter is not available",
+          );
+        }
+        result = (await this.deps.workers.postProcessing("cad", {
+          kind: "cad-import-dwg",
+          jobId,
+          buffer,
+          options: {
+            expandBlocks: options.expandBlocks ?? true,
+            encoding: options.encoding ?? "auto",
+          },
+        })) as CadImportResult;
+      } else {
+        result = await adapter.import(buffer, options);
+      }
+    } catch (e) {
+      if (e instanceof DwgAdapterError) throw e;
+      const message = e instanceof Error ? e.message : "DWG import failed";
+      if (adapter.id === "libredwg") {
+        throw new Error(message);
+      }
+      throw new DwgAdapterError("DWG_ADAPTER_NOT_CONFIGURED", message);
+    } finally {
+      unsub();
+    }
+
+    await this.applyImportResult(options.fileName, jobId, result);
+
+    this.deps.bus.publish("cad.import.completed", {
+      jobId,
+      layerCount: result.layers.length,
+      entityCount: result.metadata.entityCount,
+    });
+
+    return result;
+  }
+
   async probeDxf(buffer: ArrayBuffer): Promise<{
     version: string;
     unit: string;
@@ -108,6 +206,79 @@ export class CadImportEngine {
       entityCount: number;
     };
     return result;
+  }
+
+  async exportDxf(request: DxfExportRequest): Promise<ArrayBuffer> {
+    const jobId = crypto.randomUUID();
+    this.deps.bus.publish("export.started", { jobId, format: "dxf" });
+
+    const { features, layers } = this.collectExportFeatures(request);
+    const targetCrs = request.crs || "vn2000-ha-noi-3";
+    const exportFeatures = this.prepareExportFeatures(features, targetCrs);
+
+    const buffer = (await this.deps.workers.postProcessing("cad", {
+      kind: "cad-export-dxf",
+      jobId,
+      features: exportFeatures,
+      layers,
+      options: { metricUnits: request.metricUnits !== false },
+    })) as ArrayBuffer;
+
+    this.deps.bus.publish("cad.export.completed", {
+      jobId,
+      byteLength: buffer.byteLength,
+    });
+
+    return buffer;
+  }
+
+  private collectExportFeatures(request: DxfExportRequest): {
+    features: GeoFeature[];
+    layers: ImportedCadLayer[];
+  } {
+    const features: GeoFeature[] = [];
+    const layers: ImportedCadLayer[] = [];
+
+    for (const layerId of request.layerIds) {
+      const layer = useProjectStore.getState().layers.find((l) => l.id === layerId);
+      const count = useFeatureStore.getState().getFeatureCount(layerId);
+      let layerFeatures = useFeatureStore.getState().getFeaturePage(layerId, 0, count);
+
+      if (request.scope === "selected" && request.selectedFeatureIds?.length) {
+        const ids = new Set(request.selectedFeatureIds);
+        layerFeatures = layerFeatures.filter((f) => ids.has(f.id));
+      }
+
+      features.push(...layerFeatures);
+
+      const cadMeta = layer?.metadata?.cadMetadata as CadLayerMetadata | undefined;
+      if (cadMeta) {
+        layers.push({
+          name: cadMeta.cadLayerName,
+          color: cadMeta.color,
+          linetype: cadMeta.linetype,
+          frozen: cadMeta.frozen,
+          locked: cadMeta.locked,
+        });
+      }
+    }
+
+    return { features, layers };
+  }
+
+  private prepareExportFeatures(
+    features: GeoFeature[],
+    targetCrs: string,
+  ): GeoFeature[] {
+    if (!this.deps.transformer || targetCrs === "wgs84") {
+      return features;
+    }
+    return reprojectFeatures(
+      features,
+      this.deps.transformer,
+      "wgs84",
+      targetCrs,
+    );
   }
 
   private async applyImportResult(
@@ -143,6 +314,7 @@ export class CadImportEngine {
 
       useFeatureStore.getState().setLayerData(layer.id, display);
       await this.deps.commands.execute(createAddLayerCommand(layer));
+      initCadLayerFromImport(layer);
 
       if (this.deps.databaseManager) {
         const tableId = layerTableId(layer.id);
@@ -244,6 +416,7 @@ function buildCadLayer(input: {
     plot: true,
     sourceDrawingId: input.jobId,
   };
+  const hasText = hasCadTextLabels(input.features);
 
   return {
     id: layerId,
@@ -267,7 +440,11 @@ function buildCadLayer(input: {
       },
       geometryType,
       cadMetadata,
-      style: buildCadStyle(geometryType, cadMetadata.color),
+      style: buildCadStyle(geometryType, cadMetadata.color, {
+        polygonFill: false,
+        textLabels: hasText,
+        layerName: input.cadLayerName,
+      }),
       ...(input.sourceCrs
         ? {
             crsAssignment: {

@@ -17,29 +17,30 @@ export class Proj4Transformer {
     return id;
   }
 
-  transform(
+  /** Bound so `transformer.transform` can be passed as a callback without losing `this`. */
+  transform = (
     coord: [number, number],
     from: string,
     to: string,
-  ): [number, number] {
+  ): [number, number] => {
     const fromKey = this.ensure(from);
     const toKey = this.ensure(to);
     const out = proj4(fromKey, toKey, coord);
     return [out[0], out[1]];
-  }
+  };
 
-  batchTransform(
+  batchTransform = (
     coords: [number, number][],
     from: string,
     to: string,
-  ): [number, number][] {
+  ): [number, number][] => {
     const fromKey = this.ensure(from);
     const toKey = this.ensure(to);
     return coords.map((c) => {
       const out = proj4(fromKey, toKey, c);
       return [out[0], out[1]] as [number, number];
     });
-  }
+  };
 
   /** Register defs for worker-side proj4 (id → proj4 string). */
   registerDefs(defs: Record<string, string>): void {

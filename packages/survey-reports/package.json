@@ -9,8 +9,10 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@survey/cogo": "*",
     "@survey/core": "*",
     "@survey/export": "*",
+    "@survey/geometry": "*",
     "pdf-lib": "^1.17.1"
   },
   "devDependencies": {

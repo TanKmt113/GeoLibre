@@ -5,13 +5,13 @@ alwaysApply: true
 <!-- SPECKIT START -->
 For additional context about technologies to be used, project structure,
 shell commands, and other important information, read the current plan:
-`specs/004-cad-cogo-survey/plan.md`
+`specs/005-3d-terrain-lidar/plan.md`
 
 Quick reference:
 - **App**: `apps/geolibre-survey`
-- **Packages**: `@survey/core`, `@survey/ui`, `@survey/map`, `@survey/workers`, `@survey/wasm`, `@survey/plugins`, `@survey/import`, `@survey/duckdb`, `@survey/coords`, `@survey/geometry`, `@survey/spatial`, `@survey/export`, `@survey/cad`, `@survey/cogo`, `@survey/topology`, `@survey/snap`, `@survey/parcel`, `@survey/print`, `@survey/reports` (new Phase 4)
-- **Spec**: `specs/004-cad-cogo-survey/spec.md`
-- **Contracts**: `specs/004-cad-cogo-survey/contracts/`
-- **Sample data**: `sample-data/survey/cad/`, `sample-data/survey/cogo/`, `sample-data/survey/parcel/`, `sample-data/survey/topology/`
-- **Branch**: `004-cad-cogo-survey`
+- **Packages**: `@survey/core`, `@survey/ui`, `@survey/map`, `@survey/workers`, `@survey/wasm`, `@survey/plugins`, `@survey/import`, `@survey/duckdb`, `@survey/coords`, `@survey/geometry`, `@survey/spatial`, `@survey/export`, `@survey/cad`, `@survey/cogo`, `@survey/topology`, `@survey/snap`, `@survey/parcel`, `@survey/print`, `@survey/reports` (Phase 4), `@survey/scene`, `@survey/lidar`, `@survey/terrain`, `@survey/raster`, `@survey/tiles`, `@survey/cache`, `@survey/gpu`, `@survey/photogrammetry`, `@survey/measure3d` (new Phase 5)
+- **Spec**: `specs/005-3d-terrain-lidar/spec.md`
+- **Contracts**: `specs/005-3d-terrain-lidar/contracts/`
+- **Sample data**: `sample-data/survey/lidar/`, `sample-data/survey/raster/`, `sample-data/survey/terrain/`, `sample-data/survey/photogrammetry/`
+- **Branch**: `005-3d-terrain-lidar`
 <!-- SPECKIT END -->

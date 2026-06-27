@@ -95,6 +95,29 @@ export interface SnapEngineContract {
   rebuildIndex(layers: unknown[]): Promise<void>;
 }
 
+/** Phase 5 engine contracts (implementations in @survey/scene, @survey/lidar, etc.). */
+export interface SceneEngineContract {
+  getViewMode(): string;
+  setViewMode(mode: string): Promise<void>;
+}
+
+export interface LidarEngineContract {
+  probe(source: string | File): Promise<unknown>;
+  open(request: Record<string, unknown>): Promise<unknown>;
+  cancel(datasetId: string): void;
+}
+
+export interface RasterEngineContract {
+  open(uri: string | File): Promise<unknown>;
+  readTile(sourceId: string, z: number, x: number, y: number): Promise<ArrayBuffer>;
+  close(sourceId: string): void;
+}
+
+export interface TerrainEngineContract {
+  open(request: Record<string, unknown>): Promise<unknown>;
+  sampleElevation(layerId: string, lngLat: [number, number]): Promise<number | null>;
+}
+
 export type EngineBackend = "js" | "wasm";
 
 export interface EngineRegistry {
@@ -106,6 +129,10 @@ export interface EngineRegistry {
   cogo: CogoEngineContract | null;
   topology: TopologyEngineContract | null;
   snap: SnapEngineContract | null;
+  scene: SceneEngineContract | null;
+  lidar: LidarEngineContract | null;
+  raster: RasterEngineContract | null;
+  terrain: TerrainEngineContract | null;
   setDuckdb(engine: DatabaseManager): void;
   setCoords(engine: CoordinateEngine): void;
   setGeometry(engine: GeometryEngineContract): void;
@@ -114,6 +141,10 @@ export interface EngineRegistry {
   setCogo(engine: CogoEngineContract): void;
   setTopology(engine: TopologyEngineContract): void;
   setSnap(engine: SnapEngineContract): void;
+  setScene(engine: SceneEngineContract): void;
+  setLidar(engine: LidarEngineContract): void;
+  setRaster(engine: RasterEngineContract): void;
+  setTerrain(engine: TerrainEngineContract): void;
 }
 
 class EngineRegistryImpl implements EngineRegistry {
@@ -125,6 +156,10 @@ class EngineRegistryImpl implements EngineRegistry {
   cogo: CogoEngineContract | null = null;
   topology: TopologyEngineContract | null = null;
   snap: SnapEngineContract | null = null;
+  scene: SceneEngineContract | null = null;
+  lidar: LidarEngineContract | null = null;
+  raster: RasterEngineContract | null = null;
+  terrain: TerrainEngineContract | null = null;
 
   setDuckdb(engine: DatabaseManager): void {
     this.duckdb = engine;
@@ -149,6 +184,18 @@ class EngineRegistryImpl implements EngineRegistry {
   }
   setSnap(engine: SnapEngineContract): void {
     this.snap = engine;
+  }
+  setScene(engine: SceneEngineContract): void {
+    this.scene = engine;
+  }
+  setLidar(engine: LidarEngineContract): void {
+    this.lidar = engine;
+  }
+  setRaster(engine: RasterEngineContract): void {
+    this.raster = engine;
+  }
+  setTerrain(engine: TerrainEngineContract): void {
+    this.terrain = engine;
   }
 }
 

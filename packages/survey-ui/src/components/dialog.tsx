@@ -10,6 +10,8 @@ export interface DialogProps {
   footer?: ReactNode;
   testId?: string;
   wide?: boolean;
+  /** When true, map stays clickable (measure / pick-on-map tools). */
+  mapMode?: boolean;
 }
 
 export function Dialog({
@@ -20,17 +22,21 @@ export function Dialog({
   footer,
   testId,
   wide,
+  mapMode,
 }: DialogProps) {
   if (!open) return null;
   return createPortal(
     <div
-      className="survey-dialog-backdrop"
-      onClick={onClose}
+      className={clsx(
+        "survey-dialog-backdrop",
+        mapMode && "survey-dialog-backdrop--map-mode",
+      )}
+      onClick={mapMode ? undefined : onClose}
       role="presentation"
     >
       <div
         role="dialog"
-        aria-modal
+        aria-modal={mapMode ? undefined : true}
         aria-labelledby="survey-dialog-title"
         data-testid={testId}
         className={clsx("survey-dialog-panel", wide && "survey-dialog-panel--wide")}

@@ -176,10 +176,15 @@ function mapEntity(entity: IEntity): GeoFeature[] | null {
 }
 
 function toCadMeta(entity: IEntity): CadEntityMetadata {
-  return {
+  const meta: CadEntityMetadata = {
     entityType: entity.type,
     handle: entity.handle != null ? String(entity.handle) : undefined,
   };
+  if (entity.type === "TEXT" || entity.type === "MTEXT") {
+    const e = entity as { text?: string };
+    if (e.text) meta.text = e.text;
+  }
+  return meta;
 }
 
 function feature(

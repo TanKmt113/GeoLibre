@@ -1,0 +1,49 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "kind": "flight-line", "flightId": "F1" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [105.78, 21.02, 120],
+          [105.79, 21.02, 120],
+          [105.8, 21.03, 120]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "kind": "camera",
+        "photoId": "IMG_001",
+        "omega": 0,
+        "phi": 0,
+        "kappa": 90
+      },
+      "geometry": { "type": "Point", "coordinates": [105.785, 21.025, 120] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "gcp", "name": "GCP01", "residualM": 0.012 },
+      "geometry": { "type": "Point", "coordinates": [105.784, 21.024, 25.4] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "kind": "footprint", "photoId": "IMG_001" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [105.783, 21.023],
+            [105.786, 21.023],
+            [105.786, 21.026],
+            [105.783, 21.026],
+            [105.783, 21.023]
+          ]
+        ]
+      }
+    }
+  ]
+}

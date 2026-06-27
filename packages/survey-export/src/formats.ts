@@ -14,7 +14,7 @@ export const EXPORT_FORMATS: ExportFormatDescriptor[] = [
   { id: "kml", label: "KML", implemented: true, extensions: [".kml"] },
   { id: "gpx", label: "GPX", implemented: true, extensions: [".gpx"] },
   { id: "shapefile", label: "Shapefile", implemented: false, extensions: [".zip"] },
-  { id: "dxf", label: "DXF", implemented: false, extensions: [".dxf"] },
+  { id: "dxf", label: "DXF", implemented: true, extensions: [".dxf"] },
   { id: "dwg", label: "DWG", implemented: false, extensions: [".dwg"] },
 ];
 

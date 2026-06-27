@@ -5,7 +5,11 @@ export type LayerType =
   | "raster"
   | "temporary"
   | "group"
-  | "folder";
+  | "folder"
+  | "pointcloud"
+  | "terrain"
+  | "cog-raster"
+  | "photogrammetry";
 
 /** Map view state persisted with projects. */
 export interface MapViewState {
@@ -62,7 +66,7 @@ export type LayerNode =
   | LayerGroupNode
   | (LayerNodeBase & { type: Exclude<LayerType, "group" | "folder"> });
 
-export const PROJECT_SCHEMA_VERSION = "1.3.0";
+export const PROJECT_SCHEMA_VERSION = "1.4.0";
 export const STORAGE_PREFIX = "geolibre-survey:v1:";
 
 export const DEFAULT_MAP_VIEW: MapViewState = {
@@ -112,6 +116,8 @@ export type WorkerType =
   | "topology"
   | "lidar"
   | "raster"
+  | "terrain"
+  | "terrain-analysis"
   | "import";
 
 export type JobStatus =

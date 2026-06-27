@@ -1,0 +1,6 @@
+{
+  "description": "Public COPC sample for Phase 5 LiDAR streaming tests",
+  "url": "https://s3.amazonaws.com/hobu-lidar/autzen-classified.copc.laz",
+  "name": "autzen-classified",
+  "crs": "EPSG:4978"
+}

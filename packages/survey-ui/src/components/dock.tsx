@@ -27,7 +27,10 @@ export function DockPanel({
 }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={clsx("h-full min-h-0 overflow-hidden", className)}
+      className={clsx(
+        "h-full min-h-0 overflow-hidden bg-[var(--survey-surface)]",
+        className,
+      )}
       {...props}
     >
       {children}

@@ -40,13 +40,33 @@ export default defineConfig({
         __dirname,
         "../../packages/survey-cad/src/dxf-pipeline.ts",
       ),
+      "@survey/cad/dwg/libredwg-pipeline": path.resolve(
+        __dirname,
+        "../../packages/survey-cad/src/dwg/libredwg-pipeline.ts",
+      ),
       "@survey/cad": path.resolve(__dirname, "../../packages/survey-cad/src/index.ts"),
       "@survey/cogo": path.resolve(__dirname, "../../packages/survey-cogo/src/index.ts"),
+      "@survey/cogo/operations": path.resolve(__dirname, "../../packages/survey-cogo/src/operations/index.ts"),
       "@survey/topology": path.resolve(__dirname, "../../packages/survey-topology/src/index.ts"),
+      "@survey/topology/operations": path.resolve(__dirname, "../../packages/survey-topology/src/operations/index.ts"),
+      "@survey/topology/operations": path.resolve(__dirname, "../../packages/survey-topology/src/operations/index.ts"),
       "@survey/snap": path.resolve(__dirname, "../../packages/survey-snap/src/index.ts"),
       "@survey/parcel": path.resolve(__dirname, "../../packages/survey-parcel/src/index.ts"),
       "@survey/print": path.resolve(__dirname, "../../packages/survey-print/src/index.ts"),
       "@survey/reports": path.resolve(__dirname, "../../packages/survey-reports/src/index.ts"),
+      "@survey/scene": path.resolve(__dirname, "../../packages/survey-scene/src/index.ts"),
+      "@survey/lidar": path.resolve(__dirname, "../../packages/survey-lidar/src/index.ts"),
+      "@survey/terrain": path.resolve(__dirname, "../../packages/survey-terrain/src/index.ts"),
+      "@survey/raster": path.resolve(__dirname, "../../packages/survey-raster/src/index.ts"),
+      "@survey/tiles": path.resolve(__dirname, "../../packages/survey-tiles/src/index.ts"),
+      "@survey/cache": path.resolve(__dirname, "../../packages/survey-cache/src/index.ts"),
+      "@survey/gpu": path.resolve(__dirname, "../../packages/survey-gpu/src/index.ts"),
+      "@survey/photogrammetry": path.resolve(__dirname, "../../packages/survey-photogrammetry/src/index.ts"),
+      "@survey/measure3d": path.resolve(__dirname, "../../packages/survey-measure3d/src/index.ts"),
+      "@geolibre/libredwg-glue": path.resolve(
+        __dirname,
+        "../../node_modules/@mlightcad/libredwg-web/wasm/libredwg-web.js",
+      ),
     },
   },
   server: {
@@ -56,7 +76,12 @@ export default defineConfig({
   build: {
     outDir: "dist",
   },
+  assetsInclude: ["**/*.wasm"],
+  worker: {
+    format: "es",
+  },
   optimizeDeps: {
     include: ["react", "react-dom", "zustand"],
+    exclude: ["@mlightcad/libredwg-web"],
   },
 });

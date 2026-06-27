@@ -17,7 +17,7 @@ export function Inspector({
   return (
     <div
       className={clsx(
-        "flex h-full flex-col bg-[var(--survey-surface)] text-sm text-[var(--survey-text)]",
+        "flex h-full min-h-0 flex-col bg-[var(--survey-surface)] text-sm text-[var(--survey-text)]",
         className,
       )}
       {...props}

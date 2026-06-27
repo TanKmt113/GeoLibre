@@ -22,6 +22,11 @@ export interface FeatureStoreState {
     key: string,
     value: unknown,
   ) => void;
+  updateFeature: (
+    layerId: string,
+    featureId: string,
+    patch: Partial<Pick<GeoFeature, "geometry" | "properties">>,
+  ) => void;
   removeLayerData: (layerId: string) => void;
   clearAll: () => void;
   getFeaturePage: (
@@ -88,6 +93,35 @@ export const useFeatureStore = create<FeatureStoreState>()((set, get) => ({
           break;
         }
       }
+      layers.set(layerId, {
+        ...data,
+        chunks,
+        revision: data.revision + 1,
+        index: buildIndex(chunks),
+      });
+      return { layers };
+    });
+  },
+
+  updateFeature: (layerId, featureId, patch) => {
+    set((s) => {
+      const data = s.layers.get(layerId);
+      if (!data) return s;
+      const layers = new Map(s.layers);
+      const chunks = data.chunks.map((c) => [...c]);
+      let updated = false;
+      for (const chunk of chunks) {
+        const f = chunk.find((x) => x.id === featureId);
+        if (f) {
+          if (patch.geometry !== undefined) f.geometry = patch.geometry;
+          if (patch.properties !== undefined) {
+            f.properties = { ...f.properties, ...patch.properties };
+          }
+          updated = true;
+          break;
+        }
+      }
+      if (!updated) return s;
       layers.set(layerId, {
         ...data,
         chunks,

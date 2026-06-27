@@ -11,7 +11,7 @@ export function Toolbar({ left, center, right, className, ...props }: ToolbarPro
   return (
     <div
       className={clsx(
-        "flex h-11 shrink-0 items-center gap-1 border-b border-[var(--survey-border)] bg-[var(--survey-toolbar)] px-3 shadow-sm",
+        "relative z-30 flex h-11 shrink-0 items-center gap-1 border-b border-[var(--survey-border)] bg-[var(--survey-toolbar)] px-3 shadow-sm",
         className,
       )}
       {...props}
